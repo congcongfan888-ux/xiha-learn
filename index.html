@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#8FD3FF">
+<title>嘻哈游学乐园</title>
+<script>
+window.__APP_VER__='1.6';
+function __verCmp(a,b){a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x!==y)return x>y?1:-1;}return 0;}
+(function(){try{var o=JSON.parse(localStorage.getItem('yxj_ota')||'null');if(o&&o.html&&o.ver&&__verCmp(o.ver,window.__APP_VER__)>0){document.open();document.write(o.html);document.close();}}catch(e){}})();
+</script>
+<style>
+:root{
+  --blue:#2F7FE0; --ink:#1F3A5F; --ink2:#5A6B7D; --line:#E3F0FA;
+  --orange:#FF9F43; --green:#22C55E; --pink:#F5577A; --purple:#8E5CF0;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  background:linear-gradient(180deg,#8FD3FF 0%,#BFE9FF 36%,#E6F7FF 100%);
+  background-attachment:fixed;color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+.cloud{position:fixed;z-index:0;background:#fff;border-radius:999px;opacity:.8;pointer-events:none;filter:blur(.3px);}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%;}
+.cloud.c1{width:130px;height:42px;top:54px;left:-30px;animation:drift 38s linear infinite;}
+.cloud.c1::before{width:52px;height:52px;top:-24px;left:18px;}
+.cloud.c1::after{width:38px;height:38px;top:-16px;left:66px;}
+.cloud.c2{width:100px;height:34px;top:120px;right:-24px;animation:drift 46s linear infinite reverse;}
+.cloud.c2::before{width:42px;height:42px;top:-20px;left:14px;}
+.cloud.c2::after{width:30px;height:30px;top:-12px;left:54px;}
+.cloud.c3{width:150px;height:46px;top:300px;left:-40px;opacity:.55;animation:drift 55s linear infinite;}
+.cloud.c3::before{width:58px;height:58px;top:-26px;left:24px;}
+.cloud.c3::after{width:42px;height:42px;top:-18px;left:80px;}
+@keyframes drift{from{transform:translateX(-40px);}to{transform:translateX(110vw);}}
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:calc(34px + env(safe-area-inset-bottom));}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 4px;}
+.icon-btn{width:46px;height:46px;border-radius:16px;background:#fff;box-shadow:0 4px 12px rgba(46,120,180,.20);border:none;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .1s;}
+.icon-btn:active{transform:scale(.9);}
+.star-pill{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#FFE27A,#FFC93C);border:3px solid #FFB800;color:#8A5A00;font-weight:900;font-size:20px;padding:6px 18px;border-radius:999px;box-shadow:0 4px 0 #E0A800;transition:transform .15s;}
+.star-pill.bump{animation:starBump .45s ease;}
+.star-pill .s-ico{font-size:21px;display:inline-block;animation:spinStar 3s ease-in-out infinite;}
+@keyframes spinStar{0%,100%{transform:rotate(-12deg) scale(1);}50%{transform:rotate(12deg) scale(1.15);}}
+@keyframes starBump{0%{transform:scale(1);}40%{transform:scale(1.25) rotate(-6deg);}100%{transform:scale(1);}}
+
+.hero{margin:12px 16px 18px;background:linear-gradient(135deg,#FFFDF6,#FFF5E2);border-radius:28px;padding:22px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 28px rgba(255,170,60,.20);border:2px solid #FFF0D0;animation:cardIn .55s cubic-bezier(.2,1.4,.4,1) both;}
+.hero h1{font-size:28px;font-weight:900;background:linear-gradient(90deg,#FF5E62,#FF9F43);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:1px;line-height:1.25;}
+.hero p{margin-top:9px;font-size:14.5px;color:var(--ink2);font-weight:700;line-height:1.65;}
+.hero .owl{font-size:60px;flex:0 0 auto;animation:floaty 3s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(120,80,20,.25));}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-9px) rotate(3deg);}}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.96);}to{opacity:1;transform:translateY(0) scale(1);}}
+
+.section-title{margin:4px 18px 14px;font-size:22px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 16px;}
+.mcard{position:relative;overflow:hidden;border-radius:24px;padding:16px 16px 15px;color:#fff;min-height:142px;box-shadow:0 8px 18px rgba(40,90,140,.20);cursor:pointer;transition:transform .12s;animation:cardIn .5s cubic-bezier(.2,1.4,.4,1) both;}
+.mcard:active{transform:scale(.95) rotate(-1deg);}
+.mcard .deco{position:absolute;right:-28px;top:-28px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.16);}
+.mcard .deco2{position:absolute;right:20px;bottom:-42px;width:82px;height:82px;border-radius:50%;background:rgba(255,255,255,.10);}
+.mcard .badge{width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.26);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:10px;position:relative;z-index:1;transition:transform .2s;}
+.mcard:active .badge{transform:scale(1.15) rotate(-8deg);}
+.mcard h3{font-size:21px;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.12);position:relative;z-index:1;}
+.mcard p{margin-top:5px;font-size:12.8px;line-height:1.45;opacity:.96;font-weight:600;position:relative;z-index:1;}
+.mcard.wide{grid-column:1/-1;min-height:98px;display:flex;align-items:center;gap:16px;padding:18px 22px;}
+.mcard.wide .badge{margin-bottom:0;flex:0 0 54px;width:54px;height:54px;font-size:28px;}
+.mcard.wide .txt{flex:1;position:relative;z-index:1;}
+.mcard.wide h3{font-size:22px;}
+.mcard.wide p{font-size:13.5px;}
+
+.note{margin:22px 16px 0;background:rgba(255,255,255,.78);border-radius:18px;padding:14px 16px;font-size:12.8px;color:var(--ink2);line-height:1.75;}
+.note b{color:#E0553F;}
+
+.module-hero{margin:8px 16px 16px;border-radius:26px;padding:20px 22px;color:#fff;display:flex;align-items:center;gap:14px;box-shadow:0 10px 24px rgba(40,90,140,.20);animation:cardIn .45s both;}
+.module-hero .mh-ico{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:30px;flex:0 0 56px;}
+.module-hero h2{font-size:24px;font-weight:900;}
+.module-hero p{font-size:13px;opacity:.95;margin-top:4px;font-weight:600;line-height:1.5;}
+.gamelist{padding:0 16px;display:flex;flex-direction:column;gap:12px;}
+.gitem{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 6px 16px rgba(46,120,180,.12);cursor:pointer;transition:transform .1s;animation:cardIn .45s both;}
+.gitem:active{transform:scale(.98);}
+.gitem .gi{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 48px;background:#EEF6FD;}
+.gitem h4{font-size:17.5px;font-weight:900;color:#243B53;}
+.gitem p{font-size:12.8px;color:#7A8B9C;margin-top:3px;line-height:1.4;}
+.gitem .arrow{margin-left:auto;color:#B6C6D4;font-size:24px;font-weight:900;flex:0 0 auto;}
+
+.quiz-head{padding:10px 16px 0;}
+.quiz-top{display:flex;align-items:center;gap:12px;}
+.quiz-top .qtitle{font-size:17px;font-weight:900;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.progress{height:14px;background:#DCEBF7;border-radius:99px;overflow:hidden;margin-top:12px;position:relative;}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,#FFD23F,#FF9F43);border-radius:99px;transition:width .35s cubic-bezier(.2,1.2,.4,1);position:relative;}
+.progress>i::after{content:"🚀";position:absolute;right:-14px;top:-13px;font-size:18px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15));}
+.qcard{margin:16px 16px 0;background:#fff;border-radius:26px;padding:24px 20px 22px;box-shadow:0 10px 30px rgba(46,120,180,.15);text-align:center;animation:cardIn .4s both;}
+.qtag{display:inline-block;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(90deg,#54A8FF,#2F7FE0);padding:5px 14px;border-radius:999px;margin-bottom:14px;}
+.stem{font-size:25px;font-weight:900;color:#1F3A5F;line-height:1.55;}
+.stem-emoji{font-size:54px;letter-spacing:8px;margin:16px 0 6px;line-height:1.3;}
+.stem-sub{font-size:15px;color:var(--ink2);font-weight:700;margin-top:8px;}
+.speak-btn{display:inline-flex;align-items:center;gap:7px;margin-top:14px;background:#EAF4FF;color:#2F7FE0;border:none;font-size:16px;font-weight:900;padding:11px 22px;border-radius:999px;cursor:pointer;box-shadow:0 3px 0 #CFE4F8;font-family:inherit;}
+.speak-btn:active{transform:translateY(2px);box-shadow:none;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 16px 0;}
+.opts.col1{grid-template-columns:1fr;}
+.opt{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:17px 14px;border-radius:18px;background:#fff;border:3px solid var(--line);font-size:22px;font-weight:900;color:#2B3A4A;box-shadow:0 4px 0 #D6E6F2;cursor:pointer;transition:transform .1s,background .15s,border-color .15s;line-height:1.3;font-family:inherit;}
+.opt .o-ico{font-size:26px;}
+.opt:active{transform:translateY(2px);box-shadow:0 2px 0 #D6E6F2;}
+.opt.correct{background:#E8FBF0;border-color:#22C55E;color:#15803D;animation:pop .32s ease;}
+.opt.wrong{background:#FFF0F0;border-color:#F87171;color:#B91C1C;animation:shake .42s ease;}
+.opt:disabled{cursor:default;}
+@keyframes pop{0%{transform:scale(1);}45%{transform:scale(1.07);}100%{transform:scale(1);}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+.feedback{min-height:38px;text-align:center;font-size:20px;font-weight:900;margin:15px 16px 0;display:flex;align-items:center;justify-content:center;gap:8px;}
+.feedback.good{color:#16A34A;animation:pop .3s;}
+.feedback.bad{color:#EF4444;}
+.mascot-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;}
+.mascot{font-size:40px;display:inline-block;animation:floaty 2.6s ease-in-out infinite;}
+.cheer-bubble{background:#FFF6D6;border:2px solid #FFE08A;color:#9A6A00;font-weight:900;font-size:15px;padding:8px 16px;border-radius:18px 18px 18px 4px;box-shadow:0 4px 10px rgba(255,180,0,.18);}
+.mem-show{font-size:62px;letter-spacing:14px;text-align:center;padding:22px 0 8px;}
+.mem-hint{text-align:center;color:#8A99A8;font-weight:800;font-size:15px;margin-top:6px;}
+
+.result{margin:26px 22px 0;background:#fff;border-radius:30px;padding:34px 24px 28px;text-align:center;box-shadow:0 14px 34px rgba(46,120,180,.18);animation:cardIn .5s cubic-bezier(.2,1.4,.4,1) both;}
+.bigstar{font-size:86px;line-height:1;animation:pop .55s ease;display:inline-block;}
+.result-title{font-size:30px;font-weight:900;color:#FF8A00;margin:14px 0 6px;}
+.result-sub{color:var(--ink2);font-weight:700;font-size:15.5px;line-height:1.7;}
+.result-stars{font-size:22px;font-weight:900;color:#E08A00;margin:14px 0 4px;}
+.btn{display:block;width:100%;border:none;border-radius:999px;padding:16px;font-size:20px;font-weight:900;cursor:pointer;margin-top:14px;transition:transform .1s;font-family:inherit;}
+.btn-primary{background:linear-gradient(180deg,#FFD23F,#FFA826);color:#7A4A00;box-shadow:0 6px 0 #E08A00;}
+.btn-secondary{background:#fff;color:#3A6EA5;box-shadow:0 6px 0 #D6E6F2;}
+.btn:active{transform:translateY(3px);box-shadow:none;}
+
+.map-head{padding:14px 18px 4px;}
+.map-head h2{font-size:28px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:10px;}
+.map-head p{font-size:14px;color:var(--ink2);font-weight:700;margin-top:6px;}
+.domain{background:#fff;border-radius:24px;overflow:hidden;margin:16px 16px 0;box-shadow:0 8px 24px rgba(46,120,180,.13);animation:cardIn .45s both;}
+.domain-head{padding:16px 20px;color:#fff;font-size:21px;font-weight:900;display:flex;gap:10px;align-items:center;}
+.krow{display:flex;gap:12px;padding:15px 18px;border-top:1px dashed #E2EDF6;align-items:flex-start;}
+.kcheck{width:26px;height:26px;flex:0 0 26px;border-radius:8px;background:#22C55E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;margin-top:2px;}
+.kbody{flex:1;min-width:0;}
+.kname{font-size:17px;font-weight:900;color:#243B53;}
+.kdesc{font-size:13.5px;color:#6B7C8F;margin-top:3px;line-height:1.55;}
+.kgames{margin-left:8px;flex:0 0 auto;align-self:flex-start;background:#EEF5FB;color:#5B7186;font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap;}
+
+.confetti{position:fixed;top:-24px;width:10px;height:15px;z-index:99;pointer-events:none;border-radius:2px;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg);}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);background:rgba(31,58,95,.93);color:#fff;padding:12px 24px;border-radius:999px;font-weight:800;font-size:15px;z-index:100;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="cloud c1"></div>
+<div class="cloud c2"></div>
+<div class="cloud c3"></div>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 基础工具 / 状态 / 音效 / 语音 ================= */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem('yxj_'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('yxj_'+k, JSON.stringify(v)); }catch(e){} }
+};
+/* ================= 多学习人与本地学习档案 ================= */
+function dateKey(d){ d=d||new Date(); const m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return d.getFullYear()+'-'+m+'-'+day; }
+function addDays(key,n){ const d=new Date(key+'T12:00:00'); d.setDate(d.getDate()+n); return dateKey(d); }
+function newProfile(name){ return {id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name||'小朋友',stars:0,played:{},poems:{},wrong:[],days:{},createdAt:Date.now()}; }
+let profileBook=store.get('profiles_v2',null);
+if(!profileBook || !Array.isArray(profileBook.list) || !profileBook.list.length){
+  const p=newProfile('小朋友'); p.stars=store.get('stars',0); p.played=store.get('played',{}); p.poems=store.get('poems',{});
+  profileBook={activeId:p.id,list:[p]}; store.set('profiles_v2',profileBook);
+}
+function activeProfile(){ let p=profileBook.list.find(x=>x.id===profileBook.activeId); if(!p){ p=profileBook.list[0]; profileBook.activeId=p.id; } p.wrong=p.wrong||[]; p.days=p.days||{}; p.played=p.played||{}; p.poems=p.poems||{}; p.skills=p.skills||{}; return p; }
+function persistProfiles(){ store.set('profiles_v2',profileBook); if(state.cloud&&state.cloud.access_token) schedulePush(); }
+function normalizePoems(raw){ const out={}; Object.keys(raw||{}).forEach(id=>{ const v=raw[id]; out[id]=(v&&typeof v==='object')?v:{learnedAt:dateKey(),reviewCount:0,nextReview:dateKey()}; }); return out; }
+const __profile=activeProfile();
+const state = { stars:__profile.stars||0, sound:store.get('sound',true), played:__profile.played||{}, poemsLearned:normalizePoems(__profile.poems), session:null, memTimer:null };
+__profile.poems=state.poemsLearned;
+state.stage=__profile.stage||'ready';
+function save(){ const p=activeProfile(); p.stars=state.stars; p.played=state.played; p.poems=state.poemsLearned; persistProfiles(); store.set('sound',state.sound); }
+function loadActiveProfile(){ const p=activeProfile(); state.stars=p.stars||0; state.played=p.played||{}; state.poemsLearned=normalizePoems(p.poems); p.poems=state.poemsLearned; state.stage=p.stage||'ready'; state.session=null; }
+function todayLog(create){ const p=activeProfile(), k=dateKey(); if(!p.days[k]&&create) p.days[k]={answered:0,correct:0,wrong:0,games:0,stars:0,poemReviews:0,seconds:0,skills:{}}; const d=p.days[k]; if(d){d.skills=d.skills||{}; d.seconds=d.seconds||0;} return d||{answered:0,correct:0,wrong:0,games:0,stars:0,poemReviews:0,seconds:0,skills:{}}; }
+function noteAnswer(correct,firstAttempt,gid){ const p=activeProfile(),d=todayLog(true); if(firstAttempt){ d.answered++; if(correct) d.correct++; } if(!correct) d.wrong++;
+  if(gid){ p.skills[gid]=p.skills[gid]||{answered:0,correct:0,wrong:0}; d.skills[gid]=d.skills[gid]||{answered:0,correct:0,wrong:0};
+    if(firstAttempt){ p.skills[gid].answered++; d.skills[gid].answered++; if(correct){p.skills[gid].correct++;d.skills[gid].correct++;} }
+    if(!correct){p.skills[gid].wrong++;d.skills[gid].wrong++;} }
+  persistProfiles(); }
+function noteStar(n){ const d=todayLog(true); d.stars+=(n||1); persistProfiles(); }
+function noteGame(){ const d=todayLog(true); d.games++; persistProfiles(); }
+function notePoemReview(){ const d=todayLog(true); d.poemReviews++; persistProfiles(); }
+const ri = (a,b)=> Math.floor(Math.random()*(b-a+1))+a;
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function makeOpts(ans, wrongs){
+  const ansS = String(ans);
+  const arr=[ansS], seen=new Set([ansS]);
+  for(const w of wrongs){ const s=String(w); if(!seen.has(s)){ seen.add(s); arr.push(s); } if(arr.length>=4) break; }
+  if(typeof ans==='number'){ let g=0; while(arr.length<4 && g++<80){ const c=ans+ri(-4,4); if(c>=0 && !seen.has(String(c))){ seen.add(String(c)); arr.push(String(c)); } } }
+  const options = shuffle(arr);
+  return { options, answer: options.indexOf(ansS) };
+}
+let actx=null;
+function audio(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(actx && actx.state==='suspended') actx.resume(); return actx; }
+function tone(freq,t0,dur,type,vol){ const c=audio(); if(!c) return; const o=c.createOscillator(), g=c.createGain(); type=type||'sine'; vol=vol||.18;
+  o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(0.0001,c.currentTime+t0);
+  g.gain.exponentialRampToValueAtTime(vol,c.currentTime+t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+dur);
+  o.connect(g); g.connect(c.destination); o.start(c.currentTime+t0); o.stop(c.currentTime+t0+dur+0.05); }
+const sfx = {
+  click(){ if(state.sound) tone(660,0,.08,'triangle',.12); },
+  correct(){ if(!state.sound) return; tone(660,0,.12,'sine',.2); tone(880,.10,.20,'sine',.2); },
+  wrong(){ if(!state.sound) return; tone(220,0,.18,'sine',.12); tone(175,.12,.24,'sine',.10); },
+  win(){ if(!state.sound) return; [523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.24,'triangle',.18)); },
+  star(){ if(!state.sound) return; tone(988,0,.1,'triangle',.15); tone(1319,.08,.18,'triangle',.15); }
+};
+function speak(text,lang){ if(!state.sound || !('speechSynthesis' in window)) return; try{ window.speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=lang||'en-US'; u.rate=.82; u.pitch=1.15; window.speechSynthesis.speak(u); }catch(e){} }
+function stopSpeak(){ try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){} }
+let toastTimer=null;
+function toast(msg){ const t=$('#toast'); if(!t) return; t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1700); }
+function confetti(n){ n=n||28; const colors=['#FFD23F','#FF6B6B','#4DABF7','#51CF66','#B197FC','#FF9F43'];
+  for(let i=0;i<n;i++){ const d=document.createElement('div'); d.className='confetti'; d.style.left=ri(2,96)+'vw'; d.style.background=pick(colors); d.style.animationDuration=(1.8+Math.random()*1.6)+'s'; d.style.animationDelay=(Math.random()*.5)+'s'; document.body.appendChild(d); setTimeout(()=>d.remove(),4200); } }
+const PRAISE = ['太棒了！','真厉害！','答对啦！','你真聪明！','好样的！','继续加油！'];
+const ENCOURAGE = ['再试一次哦～','没关系，再想想！','你可以的！','慢慢来，不着急～'];
+
+/* ================= 游戏元数据 ================= */
+const GAMES = {
+  add10:{name:'10以内加法',desc:'看图算一算，得数不超过10',icon:'➕'},
+  sub10:{name:'10以内减法',desc:'10以内减法小练习',icon:'➖'},
+  add20:{name:'20以内加法',desc:'进位加法也不怕',icon:'🧮'},
+  sub20:{name:'20以内减法',desc:'20以内退位减法',icon:'➗'},
+  compare:{name:'比大小',desc:'认识 > < = 符号',icon:'⚖️'},
+  decompose:{name:'数的分解',desc:'一个数可以分成几和几',icon:'🧩'},
+  shape:{name:'认识图形',desc:'圆形、三角形、正方形、长方形',icon:'🔷'},
+  clock:{name:'认识钟表',desc:'整点和半点读一读',icon:'🕐'},
+  money:{name:'认识人民币',desc:'元角换算与简单找零',icon:'💰'},
+  count:{name:'数一数',desc:'数出物品的数量',icon:'🔢'},
+  oddEven:{name:'单数双数',desc:'1–20 中的单数和双数',icon:'🔢'},
+  ordinal:{name:'第几名',desc:'从左往右数序数',icon:'🏃'},
+  numPattern:{name:'数字规律',desc:'找一找数字排队的规律',icon:'🔍'},
+  letterMatch:{name:'字母大小写',desc:'26个字母大小写配对',icon:'🔤'},
+  letterOrder:{name:'字母顺序',desc:'字母接龙，谁排在后面',icon:'🔡'},
+  vocabFruit:{name:'水果单词',desc:'apple banana orange…',icon:'🍎'},
+  vocabAnimal:{name:'动物单词',desc:'cat dog rabbit…',icon:'🐻'},
+  vocabColor:{name:'颜色单词',desc:'red blue yellow…',icon:'🎨'},
+  vocabBody:{name:'身体单词',desc:'eye ear nose mouth…',icon:'👀'},
+  vocabFood:{name:'食物单词',desc:'bread milk egg rice…',icon:'🍞'},
+  vocabSchool:{name:'文具单词',desc:'book pencil ruler bag…',icon:'✏️'},
+  vocabTransport:{name:'交通单词',desc:'car bus plane train…',icon:'🚗'},
+  vocabFamily:{name:'家庭单词',desc:'father mother brother…',icon:'👨‍👩‍👧'},
+  vocabNature:{name:'自然单词',desc:'sun moon star rainbow…',icon:'⛰️'},
+  vocabClothes:{name:'衣物单词',desc:'hat shirt shoes socks…',icon:'👕'},
+  vocabActions:{name:'动作单词',desc:'run jump swim dance…',icon:'🏃'},
+  vocabJobs:{name:'职业单词',desc:'teacher doctor pilot…',icon:'🧑‍🏫'},
+  vocabMix:{name:'词汇大混合',desc:'十二大主题随机挑战',icon:'🌈'},
+  numbersEn:{name:'英文数字',desc:'one 到 twenty',icon:'🔢'},
+  greetings:{name:'日常问候语',desc:'打招呼、道谢与告别',icon:'👋'},
+  listening:{name:'听音选单词',desc:'听发音，选出正确单词',icon:'🔊'},
+  charRead:{name:'常用字认读',desc:'看字选拼音、看拼音选字',icon:'📖'},
+  radical:{name:'偏旁部首',desc:'认识常见偏旁',icon:'🧱'},
+  structure:{name:'字形结构',desc:'左右、上下、包围结构',icon:'🏗️'},
+  measure:{name:'量词搭配',desc:'一朵花、一本书、一条鱼',icon:'📏'},
+  wordBuild:{name:'组词小能手',desc:'给汉字找好朋友',icon:'🧩'},
+  shengmu:{name:'声母',desc:'b p m f d t n l…',icon:'🅱️'},
+  yunmu:{name:'韵母',desc:'a o e i u ü…',icon:'🅰️'},
+  zhengti:{name:'整体认读音节',desc:'zhi chi shi ri zi ci si…',icon:'🎯'},
+  tone:{name:'声调练习',desc:'一声二声三声四声',icon:'🎵'},
+  'üRule':{name:'ü的拼写规则',desc:'j q x y 见 ü 去掉两点',icon:'✏️'},
+  pinyinMatch:{name:'拼音识字',desc:'看拼音选出正确汉字',icon:'📝'},
+  patternEmoji:{name:'图形规律',desc:'找出重复排列的规律',icon:'🔴'},
+  classify:{name:'分类找不同',desc:'谁和其他三个不是一类',icon:'🧺'},
+  sortNum:{name:'数字排序',desc:'从小到大排一排',icon:'📶'},
+  sortEvent:{name:'生活顺序',desc:'起床后先做什么',icon:'🌅'},
+  reasoning:{name:'简单推理',desc:'比高矮、等量代换、排队',icon:'🧠'},
+  memory:{name:'记忆小达人',desc:'记住顺序再回答',icon:'💡'}
+};
+const MODULES = [
+  {id:'math', name:'数学乐园', icon:'🔢', grad:['#FFB347','#FF8A29'], desc:'20以内加减、图形、钟表、人民币',
+   games:['add10','sub10','add20','sub20','compare','decompose','shape','clock','money','count','oddEven','ordinal','numPattern']},
+  {id:'english', name:'英语王国', icon:'🔤', grad:['#5AB0FF','#2F7FE0'], desc:'字母、词汇分类、听力、问候语',
+   games:['letterMatch','letterOrder','vocabFruit','vocabAnimal','vocabColor','vocabBody','vocabFood','vocabSchool','vocabTransport','vocabFamily','vocabNature','vocabClothes','vocabActions','vocabMix','numbersEn','greetings','listening']},
+  {id:'hanzi', name:'汉字识字', icon:'📖', grad:['#FF8AA0','#F5577A'], desc:'一年级常用字、偏旁、结构、量词',
+   games:['charRead','radical','structure','measure','wordBuild']},
+  {id:'pinyin', name:'拼音天地', icon:'🅰️', grad:['#43E09B','#1FB87A'], desc:'声母韵母、整体认读、声调、ü规则',
+   games:['shengmu','yunmu','zhengti','tone','üRule','pinyinMatch']},
+  {id:'logic', name:'逻辑思维', icon:'🧠', grad:['#B58CFF','#8E5CF0'], desc:'规律、记忆、分类、推理、排序',
+   games:['patternEmoji','classify','sortNum','sortEvent','reasoning','memory']}
+];
+const DOMAINS = [
+  {title:'数学与逻辑', icon:'➗', color:'#FF9F43', items:[
+    {name:'数与运算', desc:'10以内/20以内加减法、数的分解与组成、比大小', games:['add10','sub10','add20','sub20','decompose','compare']},
+    {name:'数的认识', desc:'1–20 数数、单数双数、序数、数字规律', games:['count','oddEven','ordinal','numPattern']},
+    {name:'图形与几何', desc:'平面图形、方位辨认、图形拼组', games:['shape']},
+    {name:'常见量', desc:'钟表整点与半点、人民币元角换算', games:['clock','money']},
+    {name:'规律与推理', desc:'数字/图形规律、分类、排序、推理', games:['patternEmoji','classify','sortNum','reasoning']}
+  ]},
+  {title:'英语启蒙', icon:'🔤', color:'#4A9FF5', items:[
+    {name:'字母', desc:'26 个字母大小写配对、字母顺序接龙', games:['letterMatch','letterOrder']},
+    {name:'词汇', desc:'水果、动物、颜色、身体、食物、文具、交通、家庭、自然、衣物、动作', games:['vocabFruit','vocabAnimal','vocabColor','vocabBody','vocabFood','vocabSchool','vocabTransport','vocabFamily','vocabNature','vocabClothes','vocabActions','vocabJobs','vocabMix']},
+    {name:'数字与表达', desc:'one–twenty 英文数字、常用问候语', games:['numbersEn','greetings']},
+    {name:'听力', desc:'听音选图、单词发音朗读', games:['listening']}
+  ]},
+  {title:'汉字识字', icon:'📖', color:'#FF6B81', items:[
+    {name:'常用字', desc:'一年级常用字、看拼音选字、看字选拼音', games:['charRead']},
+    {name:'偏旁部首', desc:'常见偏旁与部首辨认', games:['radical']},
+    {name:'字形结构', desc:'左右、上下、包围结构', games:['structure']},
+    {name:'量词搭配', desc:'朵、本、条、匹、头、把……', games:['measure']},
+    {name:'组词', desc:'常用字组词与词语搭配', games:['wordBuild']}
+  ]},
+  {title:'拼音天地', icon:'🅰️', color:'#2ECC8B', items:[
+    {name:'声母', desc:'23 个声母辨认与音节开头', games:['shengmu']},
+    {name:'韵母', desc:'24 个韵母、复韵母与鼻韵母', games:['yunmu']},
+    {name:'整体认读音节', desc:'16 个整体认读音节', games:['zhengti']},
+    {name:'声调', desc:'四声辨认与标调', games:['tone']},
+    {name:'ü 拼写规则', desc:'j q x y 见 ü 去掉两点', games:['üRule']},
+    {name:'拼音识字', desc:'看拼音选汉字', games:['pinyinMatch']}
+  ]},
+  {title:'逻辑思维', icon:'🧠', color:'#A66CFF', items:[
+    {name:'规律', desc:'图形与颜色规律、数字规律', games:['patternEmoji','numPattern']},
+    {name:'分类', desc:'找不同类、物品分类', games:['classify']},
+    {name:'排序', desc:'数字排序、生活事件顺序', games:['sortNum','sortEvent']},
+    {name:'推理', desc:'比较推理、等量代换、排队问题', games:['reasoning']},
+    {name:'记忆', desc:'短时记忆与顺序回忆', games:['memory']}
+  ]}
+];
+
+const STAGES = [
+  {id:'seed',name:'启蒙',sub:'3-4岁 · 小班',icon:'🍼',desc:'数一数、5以内加减、图形、听音选单词；题目自动读给孩子听'},
+  {id:'middle',name:'中班',sub:'4-5岁',icon:'🧸',desc:'10以内加减、常见字、简单拼音、图形规律'},
+  {id:'ready',name:'大班',sub:'5-6岁 · 幼小衔接',icon:'🎒',desc:'20以内加减、识字拼音、逻辑推理、古诗闯关'},
+  {id:'grade1',name:'一年级',sub:'6-7岁',icon:'📚',desc:'全部题型开放，综合挑战'}
+];
+function stageInfo(id){ return STAGES.find(s=>s.id===id)||STAGES[2]; }
+function stageGames(){
+  const st=state.stage;
+  if(st==='seed') return {math:['count','add10','sub10','compare','shape'],english:['vocabFruit','vocabAnimal','vocabColor','listening'],hanzi:[],pinyin:[],logic:['patternEmoji']};
+  if(st==='middle') return {math:['count','add10','sub10','compare','shape','decompose','numPattern','clock'],english:['vocabFruit','vocabAnimal','vocabColor','vocabBody','vocabFood','listening','letterMatch'],hanzi:['charRead','measure'],pinyin:['shengmu','yunmu','tone'],logic:['patternEmoji','classify','sortNum','memory']};
+  const o={}; MODULES.forEach(m=>o[m.id]=m.games.slice()); return o;
+}
+function setStage(id){
+  state.stage=id; activeProfile().stage=id; state.session=null; persistProfiles();
+  toast('已切换到「'+stageInfo(id).name+'」'); renderHome();
+}
+
+/* ================= 内置题库数据（离线） ================= */
+const VOCAB = {
+  fruit:[['apple','🍎'],['banana','🍌'],['orange','🍊'],['grape','🍇'],['pear','🍐'],['watermelon','🍉'],['strawberry','🍓'],['peach','🍑'],['mango','🥭'],['lemon','🍋'],['cherry','🍒'],['pineapple','🍍'],['kiwi','🥝'],['coconut','🥥'],['blueberry','🫐'],['melon','🍈'],['avocado','🥑']],
+  animal:[['cat','🐱'],['dog','🐶'],['pig','🐷'],['cow','🐮'],['duck','🦆'],['rabbit','🐰'],['monkey','🐵'],['elephant','🐘'],['lion','🦁'],['bear','🐻'],['tiger','🐯'],['panda','🐼'],['horse','🐴'],['sheep','🐑'],['fish','🐟'],['bird','🐦'],['frog','🐸'],['snake','🐍'],['turtle','🐢'],['mouse','🐭'],['fox','🦊'],['wolf','🐺'],['deer','🦌'],['giraffe','🦒'],['zebra','🦓'],['kangaroo','🦘'],['penguin','🐧'],['owl','🦉'],['bee','🐝'],['butterfly','🦋'],['ant','🐜'],['crab','🦀'],['whale','🐳'],['dolphin','🐬'],['chicken','🐔']],
+  color:[['red','🔴'],['blue','🔵'],['yellow','🟡'],['green','🟢'],['pink','💗'],['black','⚫'],['white','⚪'],['purple','🟣'],['brown','🟤'],['gray','🩶']],
+  body:[['eye','👁️'],['ear','👂'],['nose','👃'],['mouth','👄'],['hand','✋'],['foot','🦶'],['head','🧑'],['hair','💇'],['arm','💪'],['leg','🦵'],['face','😊'],['tooth','🦷'],['finger','☝️'],['knee','🦴']],
+  food:[['bread','🍞'],['milk','🥛'],['egg','🥚'],['rice','🍚'],['cake','🍰'],['noodle','🍜'],['cheese','🧀'],['water','💧'],['juice','🧃'],['meat','🥩'],['soup','🍲'],['cookie','🍪'],['hamburger','🍔'],['pizza','🍕'],['hotdog','🌭'],['fries','🍟'],['doughnut','🍩'],['candy','🍬'],['chocolate','🍫'],['ice cream','🍦'],['tea','🍵'],['coffee','☕'],['honey','🍯'],['corn','🌽']],
+  school:[['book','📖'],['pen','🖊️'],['pencil','✏️'],['ruler','📏'],['bag','🎒'],['eraser','🧽'],['desk','🪑'],['chair','💺'],['crayon','🖍️'],['notebook','📒'],['chalk','🖌️'],['scissors','✂️'],['map','🗺️'],['calculator','🧮'],['bell','🔔']],
+  transport:[['car','🚗'],['bus','🚌'],['bike','🚲'],['plane','✈️'],['train','🚆'],['ship','🚢'],['taxi','🚕'],['boat','⛵'],['truck','🚚'],['subway','🚇'],['helicopter','🚁'],['rocket','🚀'],['tractor','🚜'],['ambulance','🚑'],['fire engine','🚒'],['police car','🚓'],['scooter','🛴'],['skateboard','🛹'],['motorcycle','🏍️'],['balloon','🎈']],
+  family:[['father','👨'],['mother','👩'],['brother','👦'],['sister','👧'],['grandpa','👴'],['grandma','👵'],['baby','👶'],['uncle','👨‍💼'],['aunt','👩‍💼'],['cousin','🧒']],
+  nature:[['sun','☀️'],['moon','🌙'],['star','⭐'],['cloud','☁️'],['rain','🌧️'],['snow','❄️'],['wind','🌬️'],['tree','🌳'],['flower','🌸'],['grass','🌿'],['mountain','⛰️'],['river','🏞️'],['sea','🌊'],['rainbow','🌈'],['leaf','🍃'],['rock','🪨'],['earth','🌍'],['sky','🌌'],['fire','🔥']],
+  clothes:[['hat','🎩'],['cap','🧢'],['shirt','👕'],['dress','👗'],['shoes','👟'],['socks','🧦'],['coat','🧥'],['pants','👖'],['gloves','🧤'],['scarf','🧣'],['boots','🥾'],['glasses','👓']],
+  actions:[['run','🏃'],['walk','🚶'],['jump','🤸'],['swim','🏊'],['sleep','😴'],['sing','🎤'],['dance','💃'],['draw','🎨'],['eat','🍽️'],['drink','🥤'],['clap','👏'],['cry','😭'],['laugh','😂'],['write','✍️'],['play','⚽'],['cook','🍳'],['wash','🧼']]
+};
+const VOCAB_EXTRA = {
+  animal:[['shark','🦈'],['crocodile','🐊'],['dinosaur','🦖'],['octopus','🐙'],['shrimp','🦐'],['lobster','🦞'],['seal','🦭'],['otter','🦦'],['sloth','🦥'],['raccoon','🦝'],['hippo','🦛'],['rhino','🦏'],['camel','🐪'],['llama','🦙'],['hedgehog','🦔'],['squirrel','🐿️'],['bat','🦇'],['eagle','🦅'],['parrot','🦜'],['peacock','🦚'],['swan','🦢'],['rooster','🐓'],['turkey','🦃'],['caterpillar','🐛'],['beetle','🪲'],['snail','🐌'],['worm','🪱']],
+  food:[['sandwich','🥪'],['taco','🌮'],['burrito','🌯'],['salad','🥗'],['popcorn','🍿'],['pretzel','🥨'],['bagel','🥯'],['pancake','🥞'],['butter','🧈'],['salt','🧂'],['spoon','🥄'],['fork','🍴'],['knife','🔪'],['bowl','🥣'],['teapot','🫖'],['chopsticks','🥢'],['peanut','🥜'],['chestnut','🌰'],['olive','🫒']],
+  school:[['glue','🧴'],['folder','📁'],['calendar','📅'],['computer','💻'],['magnet','🧲'],['microscope','🔬'],['telescope','🔭'],['clock','🕐']],
+  transport:[['van','🚐'],['ferry','⛴️'],['sled','🛷'],['canoe','🛶']],
+  clothes:[['tie','👔'],['shorts','🩳'],['slippers','🩴'],['helmet','⛑️']],
+  nature:[['pine tree','🌲'],['palm tree','🌴'],['cactus','🌵'],['mushroom','🍄'],['shell','🐚'],['volcano','🌋'],['island','🏝️'],['desert','🏜️'],['sunrise','🌅'],['sunset','🌇'],['tornado','🌪️'],['ice','🧊']],
+  actions:[['study','📝'],['speak','🗣️'],['think','🤔'],['drive','🚙'],['ride','🏇'],['climb','🧗'],['skate','⛸️'],['ski','🎿'],['fishing','🎣'],['camp','🏕️'],['shop','🛒'],['listen','🎧']],
+  toys:[['kite','🪁'],['doll','🪆'],['teddy','🧸'],['robot','🤖'],['puzzle','🧩'],['blocks','🧱'],['yo-yo','🪀'],['drum','🥁'],['trumpet','🎺'],['guitar','🎸'],['piano','🎹']],
+  jobs:[['teacher','👩‍🏫'],['doctor','👨‍⚕️'],['nurse','👩‍⚕️'],['police officer','👮'],['firefighter','👨‍🚒'],['farmer','👨‍🌾'],['pilot','🧑‍✈️'],['chef','👨‍🍳'],['singer','👨‍🎤'],['artist','👩‍🎨'],['scientist','👩‍🔬'],['worker','👷']]
+};
+Object.keys(VOCAB_EXTRA).forEach(k=>{ VOCAB[k]=(VOCAB[k]||[]).concat(VOCAB_EXTRA[k]); });
+const NUM_EN = ['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const CHARS = [['一','yī'],['二','èr'],['三','sān'],['四','sì'],['五','wǔ'],['六','liù'],['七','qī'],['八','bā'],['九','jiǔ'],['人','rén'],['口','kǒu'],['手','shǒu'],['日','rì'],['月','yuè'],['水','shuǐ'],['火','huǒ'],['山','shān'],['石','shí'],['田','tián'],['土','tǔ'],['木','mù'],['禾','hé'],['上','shàng'],['下','xià'],['左','zuǒ'],['右','yòu'],['中','zhōng'],['前','qián'],['后','hòu'],['里','lǐ'],['外','wài'],['大','dà'],['小','xiǎo'],['多','duō'],['少','shǎo'],['天','tiān'],['花','huā'],['鸟','niǎo'],['虫','chóng'],['鱼','yú'],['马','mǎ'],['牛','niú'],['羊','yáng'],['爸','bà'],['妈','mā'],['我','wǒ'],['你','nǐ'],['他','tā'],['好','hǎo'],['学','xué'],['校','xiào'],['书','shū'],['本','běn'],['开','kāi'],['关','guān'],['门','mén'],['车','chē'],['心','xīn'],['力','lì'],['头','tóu'],['足','zú'],['米','mǐ'],['面','miàn'],['果','guǒ'],['瓜','guā'],['豆','dòu'],['竹','zhú'],['叶','yè'],['飞','fēi'],['走','zǒu'],['跑','pǎo'],['跳','tiào'],['看','kàn'],['听','tīng'],['说','shuō'],['读','dú'],['写','xiě'],['画','huà'],['唱','chàng'],['玩','wán'],['睡','shuì'],['吃','chī'],['喝','hē'],['来','lái'],['去','qù'],['回','huí'],['家','jiā'],['春','chūn'],['秋','qiū'],['冬','dōng'],['风','fēng'],['雨','yǔ'],['云','yún'],['雪','xuě'],['草','cǎo'],['树','shù'],['林','lín'],['江','jiāng'],['湖','hú'],['海','hǎi'],['红','hóng'],['黄','huáng'],['蓝','lán'],['绿','lǜ'],['白','bái'],['黑','hēi'],['早','zǎo'],['晚','wǎn'],['年','nián'],['分','fēn'],['半','bàn'],['个','gè'],['只','zhī'],['朋','péng'],['友','yǒu'],['电','diàn'],['服','fú'],['帽','mào'],['鞋','xié'],['床','chuáng'],['桌','zhuō'],['椅','yǐ'],['灯','dēng'],['糖','táng'],['蛋','dàn'],['奶','nǎi'],['茶','chá'],['饭','fàn'],['男','nán'],['女','nǚ'],['老','lǎo'],['师','shī'],['生','shēng'],['工','gōng'],['农','nóng'],['方','fāng'],['圆','yuán'],['角','jiǎo'],['边','biān'],['形','xíng'],['色','sè'],['爱','ài'],['国','guó'],['乡','xiāng'],['城','chéng'],['村','cūn'],['习','xí'],['字','zì'],['词','cí'],['文','wén'],['减','jiǎn'],['明','míng'],['亮','liàng'],['星','xīng'],['光','guāng'],['池','chí'],['泉','quán'],['毛','máo'],['皮','pí'],['牙','yá'],['尾','wěi'],['爷','yé'],['哥','gē'],['姐','jiě'],['弟','dì'],['妹','mèi'],['婆','pó'],['娃','wá'],['孩','hái'],['子','zǐ'],['们','men'],['这','zhè'],['那','nà'],['哪','nǎ'],['什','shén'],['么','me'],['怎','zěn'],['样','yàng'],['会','huì'],['能','néng'],['要','yào'],['想','xiǎng'],['做','zuò'],['用','yòng'],['找','zhǎo'],['给','gěi'],['拿','ná'],['放','fàng'],['拉','lā'],['推','tuī'],['抱','bào'],['拍','pāi'],['站','zhàn'],['起','qǐ'],['卧','wò'],['游','yóu'],['哭','kū'],['叫','jiào'],['问','wèn'],['答','dá'],['讲','jiǎng'],['题','tí'],['试','shì'],['班','bān'],['级','jí'],['课','kè'],['粉','fěn'],['灰','huī'],['肉','ròu'],['菜','cài'],['汤','tāng'],['盐','yán'],['桃','táo'],['梨','lí'],['空','kōng'],['气','qì'],['冷','lěng'],['热','rè'],['晴','qíng'],['阴','yīn'],['雷','léi'],['岁','suì'],['今','jīn'],['朵','duǒ'],['船','chuán'],['路','lù'],['桥','qiáo'],['笔','bǐ'],['纸','zhǐ'],['尺','chǐ'],['球','qiú'],['耳','ěr'],['北','běi'],['百','bǎi'],['千','qiān'],['万','wàn'],['周','zhōu'],['昨','zuó'],['太','tài'],['雾','wù'],['霜','shuāng'],['冰','bīng'],['龟','guī'],['兔','tù'],['鹅','é'],['鸭','yā'],['鸡','jī'],['猫','māo'],['狗','gǒu'],['猪','zhū'],['虎','hǔ'],['象','xiàng'],['熊','xióng'],['蛇','shé'],['鼠','shǔ'],['龙','lóng'],['猴','hóu'],['青','qīng'],['银','yín'],['鼻','bí'],['嘴','zuǐ'],['腿','tuǐ'],['脸','liǎn'],['姨','yí'],['孙','sūn'],['洗','xǐ'],['刷','shuā'],['擦','cā'],['扫','sǎo'],['买','mǎi'],['卖','mài'],['借','jiè'],['还','huán'],['送','sòng'],['请','qǐng'],['谢','xiè'],['对','duì'],['不','bù'],['没','méi'],['别','bié'],['见','jiàn'],['帮','bāng'],['助','zhù'],['忙','máng'],['等','děng'],['让','ràng'],['教','jiāo'],['算','suàn'],['操','cāo'],['场','chǎng'],['旗','qí'],['图','tú'],['窗','chuāng'],['房','fáng'],['屋','wū'],['墙','qiáng'],['杯','bēi'],['很','hěn'],['最','zuì'],['都','dōu'],['也','yě'],['在','zài'],['的','de'],['了','le'],['吗','ma'],['呢','ne'],['吧','ba'],['啊','a'],['呀','ya'],['为','wèi'],['就','jiù'],['才','cái'],['正','zhèng'],['反','fǎn'],['高','gāo'],['矮','ǎi'],['长','cháng'],['短','duǎn'],['胖','pàng'],['瘦','shòu'],['快','kuài'],['慢','màn'],['近','jìn'],['满','mǎn'],['真','zhēn'],['假','jiǎ'],['错','cuò'],['坏','huài'],['苦','kǔ'],['酸','suān'],['辣','là'],['干','gān'],['暖','nuǎn'],['凉','liáng'],['温','wēn'],['乙','yǐ'],['十','shí'],['丁','dīng'],['厂','chǎng'],['卜','bo'],['入','rù'],['几','jǐ'],['儿','ér'],['乃','nǎi'],['刀','dāo'],['又','yòu'],['于','yú'],['亏','kuī'],['士','shì'],['寸','cùn'],['丈','zhàng'],['与','yǔ'],['巾','jīn'],['乞','qǐ'],['川','chuān'],['亿','yì'],['勺','sháo'],['久','jiǔ'],['凡','fán'],['及','jí'],['夕','xī'],['丸','wán'],['广','guǎng'],['亡','wáng'],['义','yì'],['之','zhī'],['尸','shī'],['弓','gōng'],['己','jǐ'],['已','yǐ'],['卫','wèi'],['刃','rèn'],['叉','chā'],['丰','fēng'],['王','wáng'],['井','jǐng'],['夫','fū'],['无','wú'],['元','yuán'],['专','zhuān'],['扎','zhā'],['艺','yì'],['支','zhī'],['厅','tīng'],['犬','quǎn'],['区','qū'],['历','lì'],['尤','yóu'],['匹','pǐ'],['巨','jù'],['屯','tún'],['比','bǐ'],['互','hù'],['切','qiè'],['瓦','wǎ'],['止','zhǐ'],['冈','gāng'],['贝','bèi'],['内','nèi'],['午','wǔ'],['升','shēng'],['仁','rén'],['片','piàn'],['仆','pū'],['化','huà'],['仇','chóu'],['币','bì'],['仍','réng'],['仅','jǐn'],['斤','jīn'],['爪','zhǎo'],['介','jiè'],['父','fù'],['从','cóng'],['凶','xiōng'],['乏','fá'],['公','gōng'],['仓','cāng'],['氏','shì'],['勿','wù'],['欠','qiàn'],['丹','dān'],['匀','yún'],['乌','wū'],['凤','fèng'],['勾','gōu'],['斗','dòu'],['忆','yì'],['订','dìng'],['计','jì'],['户','hù'],['认','rèn'],['引','yǐn'],['丑','chǒu'],['巴','bā'],['孔','kǒng'],['队','duì'],['办','bàn'],['以','yǐ'],['允','yǔn'],['予','yǔ'],['劝','quàn'],['双','shuāng'],['幻','huàn'],['玉','yù'],['刊','kān'],['示','shì'],['末','mò'],['未','wèi'],['击','jī'],['打','dǎ'],['巧','qiǎo'],['扑','pū'],['扒','bā'],['功','gōng'],['扔','rēng'],['甘','gān'],['世','shì'],['古','gǔ'],['节','jié'],['术','shù'],['可','kě'],['丙','bǐng'],['厉','lì'],['布','bù'],['平','píng'],['灭','miè'],['轧','yà'],['东','dōng'],['卡','kǎ'],['占','zhàn'],['业','yè'],['旧','jiù'],['帅','shuài'],['归','guī'],['且','qiě'],['旦','dàn'],['目','mù'],['甲','jiǎ'],['申','shēn'],['叮','dīng'],['号','hào'],['由','yóu'],['史','shǐ'],['央','yāng'],['兄','xiōng'],['叼','diāo'],['另','lìng'],['叨','dāo'],['叹','tàn'],['失','shī'],['丘','qiū'],['付','fù'],['仗','zhàng'],['代','dài'],['仙','xiān'],['仪','yí'],['仔','zǎi'],['斥','chì'],['乎','hū'],['丛','cóng'],['令','lìng'],['甩','shuǎi'],['印','yìn'],['乐','lè'],['句','jù'],['匆','cōng'],['册','cè'],['犯','fàn'],['处','chù'],['务','wù'],['包','bāo'],['饥','jī'],['主','zhǔ'],['市','shì'],['立','lì'],['闪','shǎn'],['兰','lán'],['汁','zhī'],['汇','huì'],['汉','hàn'],['宁','níng'],['穴','xué'],['它','tā'],['讨','tǎo'],['礼','lǐ'],['训','xùn'],['必','bì'],['议','yì'],['讯','xùn'],['记','jì'],['永','yǒng'],['司','sī'],['尼','ní'],['民','mín'],['出','chū'],['辽','liáo'],['奴','nú'],['加','jiā'],['召','zhào'],['发','fā'],['孕','yùn'],['圣','shèng'],['台','tái'],['矛','máo'],['纠','jiū'],['母','mǔ'],['幼','yòu'],['丝','sī'],['式','shì'],['刑','xíng'],['动','dòng'],['扛','káng'],['寺','sì'],['吉','jí'],['扣','kòu'],['考','kǎo'],['托','tuō'],['执','zhí'],['巩','gǒng'],['圾','jī'],['扩','kuò'],['地','dì'],['扬','yáng'],['共','gòng'],['芒','máng'],['亚','yà'],['芝','zhī'],['朽','xiǔ'],['朴','pǔ'],['机','jī'],['权','quán'],['过','guò'],['臣','chén'],['再','zài'],['协','xié'],['西','xī'],['压','yā'],['厌','yàn'],['有','yǒu'],['存','cún'],['而','ér'],['页','yè'],['匠','jiàng'],['夸','kuā'],['夺','duó'],['达','dá'],['列','liè'],['死','sǐ'],['成','chéng'],['夹','jiā'],['轨','guǐ'],['邪','xié'],['划','huà'],['迈','mài'],['毕','bì'],['至','zhì'],['此','cǐ'],['贞','zhēn'],['尘','chén'],['尖','jiān'],['劣','liè'],['当','dāng'],['吐','tǔ'],['吓','xià'],['曲','qū'],['团','tuán'],['同','tóng'],['吊','diào'],['因','yīn'],['吸','xī'],['屿','yǔ'],['帆','fān'],['岂','qǐ'],['刚','gāng'],['则','zé'],['网','wǎng'],['朱','zhū'],['先','xiān'],['丢','diū'],['舌','shé'],['迁','qiān'],['乔','qiáo'],['伟','wěi'],['传','chuán'],['乒','pīng'],['乓','pāng'],['休','xiū'],['伍','wǔ'],['伏','fú'],['优','yōu'],['伐','fá'],['延','yán'],['件','jiàn'],['任','rèn'],['伤','shāng'],['价','jià'],['份','fèn'],['华','huá'],['仰','yǎng'],['仿','fǎng'],['伙','huǒ'],['伪','wěi'],['自','zì'],['血','xuè'],['向','xiàng'],['似','shì'],['行','xíng'],['舟','zhōu'],['全','quán'],['杀','shā'],['合','hé'],['兆','zhào'],['企','qǐ'],['众','zhòng'],['伞','sǎn'],['创','chuàng'],['肌','jī'],['杂','zá'],['危','wēi'],['旬','xún'],['旨','zhǐ'],['负','fù'],['各','gè'],['名','míng'],['争','zhēng'],['壮','zhuàng'],['冲','chōng'],['庄','zhuāng'],['庆','qìng'],['亦','yì'],['刘','liú'],['齐','qí'],['交','jiāo'],['次','cì'],['衣','yī'],['产','chǎn'],['决','jué'],['充','chōng'],['妄','wàng'],['闭','bì'],['闯','chuǎng'],['并','bìng'],['州','zhōu'],['汗','hàn'],['污','wū'],['兴','xīng'],['宇','yǔ'],['守','shǒu'],['宅','zhái'],['安','ān'],['军','jūn'],['许','xǔ'],['论','lùn'],['讽','fěng'],['设','shè'],['访','fǎng'],['寻','xún'],['迅','xùn'],['尽','jǐn'],['导','dǎo'],['异','yì'],['阵','zhèn'],['阳','yáng'],['收','shōu'],['阶','jiē'],['防','fáng'],['奸','jiān'],['如','rú'],['妇','fù'],['她','tā'],['戏','xì'],['羽','yǔ'],['观','guān'],['欢','huān'],['纤','xiān'],['约','yuē'],['纪','jì'],['驰','chí'],['巡','xún'],['寿','shòu'],['弄','nòng'],['麦','mài'],['进','jìn'],['戒','jiè'],['吞','tūn'],['远','yuǎn'],['违','wéi'],['运','yùn'],['扶','fú'],['抚','fǔ'],['坛','tán'],['技','jì'],['扰','rǎo'],['拒','jù'],['批','pī'],['扯','chě'],['址','zhǐ'],['抄','chāo'],['坝','bà'],['贡','gòng'],['攻','gōng'],['赤','chì'],['折','zhé'],['抓','zhuā'],['扮','bàn'],['抢','qiǎng'],['孝','xiào'],['均','jūn'],['抛','pāo'],['投','tóu'],['坟','fén'],['抗','kàng'],['坑','kēng'],['坊','fāng'],['抖','dǒu'],['护','hù'],['壳','ké'],['志','zhì'],['扭','niǔ'],['块','kuài'],['声','shēng'],['把','bǎ'],['报','bào'],['却','què'],['劫','jié'],['芽','yá'],['芹','qín'],['芬','fēn'],['苍','cāng'],['芳','fāng'],['严','yán'],['芦','lú'],['劳','láo'],['克','kè'],['苏','sū'],['杆','gān'],['杠','gāng'],['杜','dù'],['材','cái'],['杏','xìng'],['极','jí'],['李','lǐ'],['杨','yáng'],['求','qiú'],['更','gèng'],['束','shù'],['两','liǎng'],['丽','lì'],['医','yī'],['辰','chén'],['励','lì'],['否','fǒu'],['歼','jiān'],['连','lián'],['步','bù'],['坚','jiān'],['旱','hàn'],['盯','dīng'],['呈','chéng'],['时','shí'],['吴','wú'],['县','xiàn'],['呆','dāi'],['园','yuán'],['旷','kuàng'],['围','wéi'],['吨','dūn'],['邮','yóu'],['困','kùn'],['吵','chǎo'],['串','chuàn'],['员','yuán'],['吩','fēn'],['吹','chuī'],['呜','wū'],['吼','hǒu'],['岗','gǎng'],['帐','zhàng'],['财','cái'],['针','zhēn'],['钉','dīng'],['告','gào'],['乱','luàn'],['利','lì'],['秃','tū'],['秀','xiù'],['私','sī'],['每','měi'],['兵','bīng'],['估','gū'],['体','tǐ'],['何','hé'],['但','dàn'],['伸','shēn'],['作','zuò'],['伯','bó'],['伶','líng'],['佣','yōng'],['低','dī'],['住','zhù'],['位','wèi'],['伴','bàn'],['身','shēn'],['皂','zào'],['佛','fú'],['彻','chè'],['役','yì'],['返','fǎn'],['余','yú'],['希','xī'],['坐','zuò'],['谷','gǔ'],['妥','tuǒ'],['含','hán'],['邻','lín'],['岔','chà'],['肝','gān'],['肚','dù'],['肠','cháng'],['免','miǎn'],['狂','kuáng'],['犹','yóu'],['删','shān'],['条','tiáo'],['卵','luǎn'],['岛','dǎo'],['迎','yíng'],['饮','yǐn'],['系','xì'],['言','yán'],['冻','dòng'],['状','zhuàng'],['亩','mǔ'],['况','kuàng'],['库','kù'],['疗','liáo'],['应','yīng'],['序','xù'],['辛','xīn'],['弃','qì'],['冶','yě'],['忘','wàng'],['闲','xián'],['间','jiān'],['闷','mèn'],['判','pàn'],['灶','zào'],['灿','càn'],['汪','wāng'],['沙','shā'],['汽','qì'],['沃','wò'],['泛','fàn'],['沟','gōu'],['沈','shěn'],['沉','chén'],['怀','huái'],['忧','yōu'],['完','wán'],['宋','sòng'],['宏','hóng'],['牢','láo'],['究','jiū'],['穷','qióng'],['灾','zāi'],['良','liáng'],['证','zhèng'],['启','qǐ'],['评','píng'],['补','bǔ'],['初','chū'],['社','shè'],['识','shí'],['诉','sù'],['诊','zhěn'],['译','yì'],['君','jūn'],['灵','líng'],['即','jí'],['层','céng'],['尿','niào'],['迟','chí'],['局','jú'],['改','gǎi'],['张','zhāng'],['忌','jì'],['际','jì'],['陆','lù'],['阿','ā'],['陈','chén'],['阻','zǔ'],['附','fù'],['妙','miào'],['妖','yāo'],['妨','fáng'],['努','nǔ'],['忍','rěn'],['劲','jìn'],['驱','qū'],['纯','chún'],['纱','shā'],['纳','nà'],['纲','gāng'],['驳','bó'],['纵','zòng'],['纷','fēn'],['纹','wén'],['纺','fǎng'],['驴','lǘ'],['纽','niǔ'],['奉','fèng'],['环','huán'],['武','wǔ'],['责','zé'],['现','xiàn'],['表','biǎo'],['规','guī'],['抹','mǒ'],['拢','lǒng'],['拔','bá'],['拣','jiǎn'],['担','dān'],['坦','tǎn'],['押','yā'],['抽','chōu'],['拐','guǎi'],['拖','tuō'],['者','zhě'],['顶','dǐng'],['拆','chāi'],['拥','yōng'],['抵','dǐ'],['拘','jū'],['势','shì'],['垃','lā'],['拦','lán'],['拌','bàn'],['幸','xìng'],['招','zhāo'],['坡','pō'],['披','pī'],['拨','bō'],['择','zé'],['抬','tái'],['其','qí'],['取','qǔ'],['若','ruò'],['茂','mào'],['苹','píng'],['苗','miáo'],['英','yīng'],['范','fàn'],['直','zhí'],['茄','jiā'],['茎','jīng'],['茅','máo'],['枝','zhī'],['柜','guì'],['析','xī'],['板','bǎn'],['松','sōng'],['枪','qiāng'],['构','gòu'],['杰','jié'],['述','shù'],['枕','zhěn'],['丧','sàng'],['或','huò'],['事','shì'],['刺','cì'],['枣','zǎo'],['矿','kuàng'],['码','mǎ'],['厕','cè'],['奔','bēn'],['奇','qí'],['奋','fèn'],['态','tài'],['欧','ōu'],['垄','lǒng'],['妻','qī'],['轰','hōng'],['顷','qǐng'],['转','zhuǎn'],['斩','zhǎn'],['轮','lún'],['软','ruǎn'],['到','dào'],['非','fēi'],['叔','shū'],['肯','kěn'],['齿','chǐ'],['些','xiē'],['虏','lǔ'],['肾','shèn'],['贤','xián'],['尚','shàng'],['旺','wàng'],['具','jù'],['味','wèi'],['昆','kūn'],['昌','chāng'],['畅','chàng'],['易','yì'],['昂','áng'],['典','diǎn'],['固','gù'],['忠','zhōng'],['咐','fù'],['呼','hū'],['鸣','míng'],['咏','yǒng'],['岸','àn'],['岩','yán'],['帖','tiē'],['罗','luó'],['帜','zhì'],['岭','lǐng'],['凯','kǎi'],['败','bài'],['贩','fàn'],['购','gòu'],['钓','diào'],['制','zhì'],['知','zhī'],['垂','chuí'],['牧','mù'],['物','wù'],['乖','guāi'],['刮','guā'],['秆','gǎn'],['和','hé'],['季','jì'],['委','wěi'],['佳','jiā'],['侍','shì'],['供','gōng'],['使','shǐ'],['例','lì'],['版','bǎn'],['侄','zhí'],['侦','zhēn'],['侧','cè'],['凭','píng'],['侨','qiáo'],['佩','pèi'],['货','huò'],['依','yī'],['迫','pò'],['质','zhì'],['欣','xīn'],['征','zhēng'],['往','wǎng'],['爬','pá'],['彼','bǐ'],['径','jìng'],['所','suǒ'],['舍','shě'],['金','jīn'],['命','mìng'],['斧','fǔ'],['采','cǎi'],['受','shòu'],['乳','rǔ'],['贪','tān'],['念','niàn'],['贫','pín'],['肤','fū'],['肺','fèi'],['肢','zhī'],['肿','zhǒng'],['胀','zhàng'],['股','gǔ'],['肥','féi'],['胁','xié'],['昏','hūn'],['狐','hú'],['忽','hū'],['备','bèi'],['饰','shì'],['饱','bǎo'],['饲','sì'],['变','biàn'],['京','jīng'],['享','xiǎng'],['店','diàn'],['夜','yè'],['庙','miào'],['府','fǔ'],['底','dǐ'],['剂','jì'],['郊','jiāo'],['废','fèi'],['净','jìng'],['盲','máng'],['刻','kè'],['育','yù'],['闸','zhá'],['闹','nào'],['郑','zhèng'],['券','quàn'],['卷','juǎn'],['单','dān'],['炒','chǎo'],['炊','chuī'],['炕','kàng'],['炎','yán'],['炉','lú'],['沫','mò'],['浅','qiǎn'],['法','fǎ'],['泄','xiè'],['河','hé'],['沾','zhān'],['泪','lèi'],['油','yóu'],['泊','pō'],['沿','yán'],['泡','pào'],['注','zhù'],['泻','xiè'],['泳','yǒng'],['泥','ní'],['沸','fèi'],['波','bō'],['泼','pō'],['泽','zé'],['治','zhì'],['怖','bù'],['性','xìng'],['怕','pà'],['怜','lián'],['怪','guài'],['宝','bǎo'],['宗','zōng'],['定','dìng'],['宜','yí'],['审','shěn'],['宙','zhòu'],['官','guān'],['帘','lián'],['实','shí'],['郎','láng'],['诗','shī'],['肩','jiān'],['诚','chéng'],['衬','chèn'],['衫','shān'],['视','shì'],['话','huà'],['诞','dàn'],['询','xún'],['该','gāi'],['详','xiáng'],['建','jiàn'],['肃','sù'],['录','lù'],['隶','lì'],['居','jū'],['届','jiè'],['屈','qū'],['弦','xián'],['承','chéng'],['孟','mèng'],['孤','gū'],['陕','shǎn'],['降','jiàng'],['限','xiàn'],['姑','gū'],['姓','xìng'],['始','shǐ'],['驾','jià'],['参','cān'],['艰','jiān'],['线','xiàn'],['练','liàn'],['组','zǔ'],['细','xì'],['驶','shǐ'],['织','zhī'],['终','zhōng'],['驻','zhù'],['驼','tuó'],['绍','shào'],['经','jīng'],['贯','guàn'],['奏','zòu'],['珍','zhēn'],['玻','bō'],['毒','dú'],['型','xíng'],['挂','guà'],['封','fēng'],['持','chí'],['项','xiàng'],['垮','kuǎ'],['挎','kuà'],['挠','náo'],['政','zhèng'],['赴','fù'],['赵','zhào'],['挡','dǎng'],['挺','tǐng'],['括','kuò'],['拴','shuān'],['拾','shí'],['挑','tiāo'],['指','zhǐ'],['垫','diàn'],['挣','zhēng'],['挤','jǐ'],['拼','pīn'],['挖','wā'],['按','àn'],['挥','huī'],['挪','nuó'],['某','mǒu'],['甚','shèn'],['革','gé'],['荐','jiàn'],['巷','xiàng'],['带','dài'],['茧','jiǎn'],['荒','huāng'],['茫','máng'],['荡','dàng'],['荣','róng'],['故','gù'],['胡','hú'],['南','nán'],['药','yào'],['标','biāo'],['枯','kū'],['柄','bǐng'],['栋','dòng'],['相','xiāng'],['查','chá'],['柏','bǎi'],['柳','liǔ'],['柱','zhù'],['柿','shì'],['栏','lán'],['咸','xián'],['威','wēi'],['歪','wāi'],['研','yán'],['砖','zhuān'],['厘','lí'],['厚','hòu'],['砌','qì'],['砍','kǎn'],['耐','nài'],['耍','shuǎ'],['牵','qiān'],['残','cán'],['殃','yāng'],['轻','qīng'],['鸦','yā'],['皆','jiē'],['背','bèi'],['战','zhàn'],['点','diǎn'],['临','lín'],['览','lǎn'],['竖','shù'],['省','shěng'],['削','xuē'],['尝','cháng'],['是','shì'],['盼','pàn'],['眨','zhǎ'],['哄','hǒng'],['显','xiǎn'],['哑','yǎ'],['冒','mào'],['映','yìng'],['畏','wèi'],['趴','pā'],['胃','wèi'],['贵','guì'],['界','jiè'],['虹','hóng'],['虾','xiā'],['蚁','yǐ'],['思','sī'],['蚂','mǎ'],['虽','suī'],['品','pǐn'],['咽','yàn'],['骂','mà'],['哗','huā'],['咱','zán'],['响','xiǎng'],['哈','hā'],['咬','yǎo'],['咳','ké'],['炭','tàn'],['峡','xiá'],['罚','fá'],['贱','jiàn'],['贴','tiē'],['骨','gǔ'],['钞','chāo'],['钟','zhōng'],['钢','gāng'],['钥','yào'],['钩','gōu'],['卸','xiè'],['缸','gāng'],['拜','bài'],['矩','jǔ'],['牲','shēng'],['选','xuǎn'],['适','shì'],['秒','miǎo'],['香','xiāng'],['种','zhǒng'],['科','kē'],['重','zhòng'],['复','fù'],['竿','gān'],['段','duàn'],['便','biàn'],['俩','liǎ'],['贷','dài'],['顺','shùn'],['修','xiū'],['保','bǎo'],['促','cù'],['侮','wǔ'],['俭','jiǎn'],['俗','sú'],['俘','fú'],['信','xìn'],['皇','huáng'],['鬼','guǐ'],['侵','qīn'],['追','zhuī'],['俊','jùn'],['盾','dùn'],['待','dài'],['律','lǜ'],['须','xū'],['叙','xù'],['剑','jiàn'],['逃','táo'],['食','shí'],['盆','pén'],['胆','dǎn'],['胜','shèng'],['胞','bāo'],['脉','mài'],['勉','miǎn'],['狭','xiá'],['狮','shī'],['独','dú'],['狡','jiǎo'],['狱','yù'],['狠','hěn'],['贸','mào'],['怨','yuàn'],['急','jí'],['饶','ráo'],['蚀','shí'],['饺','jiǎo'],['饼','bǐng'],['弯','wān'],['将','jiāng'],['奖','jiǎng'],['哀','āi'],['亭','tíng'],['度','dù'],['迹','jì'],['庭','tíng'],['疮','chuāng'],['疯','fēng'],['疫','yì'],['疤','bā'],['姿','zī'],['亲','qīn'],['音','yīn'],['帝','dì'],['施','shī'],['闻','wén'],['阀','fá'],['阁','gé'],['差','chà'],['养','yǎng'],['美','měi'],['姜','jiāng'],['叛','pàn'],['类','lèi'],['迷','mí'],['首','shǒu'],['逆','nì'],['总','zǒng'],['炼','liàn'],['炸','zhà'],['炮','pào'],['烂','làn'],['剃','tì'],['洁','jié'],['洪','hóng'],['洒','sǎ'],['浇','jiāo'],['浊','zhuó'],['洞','dòng'],['测','cè'],['活','huó'],['派','pài'],['洽','qià'],['染','rǎn'],['济','jì'],['洋','yáng'],['洲','zhōu'],['浑','hún'],['浓','nóng'],['津','jīn'],['恒','héng'],['恢','huī'],['恰','qià'],['恼','nǎo'],['恨','hèn'],['举','jǔ'],['觉','jué'],['宣','xuān'],['室','shì'],['宫','gōng'],['宪','xiàn'],['突','tū'],['穿','chuān'],['窃','qiè'],['客','kè'],['冠','guān'],['语','yǔ'],['扁','biǎn'],['袄','ǎo'],['祖','zǔ'],['神','shén'],['祝','zhù'],['误','wù'],['诱','yòu'],['诵','sòng'],['垦','kěn'],['退','tuì'],['既','jì'],['昼','zhòu'],['费','fèi'],['陡','dǒu'],['眉','méi'],['除','chú'],['险','xiǎn'],['院','yuàn'],['姥','lǎo'],['姻','yīn'],['娇','jiāo'],['怒','nù'],['架','jià'],['贺','hè'],['盈','yíng'],['勇','yǒng'],['怠','dài'],['柔','róu'],['垒','lěi'],['绑','bǎng'],['绒','róng'],['结','jié'],['绕','rào'],['骄','jiāo'],['绘','huì'],['络','luò'],['骆','luò'],['绝','jué'],['绞','jiǎo'],['统','tǒng'],['耕','gēng'],['耗','hào'],['艳','yàn'],['泰','tài'],['珠','zhū'],['素','sù'],['蚕','cán'],['顽','wán'],['盏','zhǎn'],['匪','fěi'],['捞','lāo'],['栽','zāi'],['捕','bǔ'],['振','zhèn'],['载','zài'],['赶','gǎn'],['捎','shāo'],['捏','niē'],['埋','mái'],['捉','zhuō'],['捆','kǔn'],['捐','juān'],['损','sǔn'],['哲','zhé'],['逝','shì'],['捡','jiǎn'],['换','huàn'],['挽','wǎn'],['恐','kǒng'],['壶','hú'],['挨','āi'],['耻','chǐ'],['耽','dān'],['恭','gōng'],['莲','lián'],['莫','mò'],['荷','hé'],['获','huò'],['晋','jìn'],['恶','è'],['框','kuāng'],['桂','guì'],['档','dàng'],['桐','tóng'],['株','zhū'],['格','gé'],['核','hé'],['根','gēn'],['索','suǒ'],['速','sù'],['逗','dòu'],['栗','lì'],['配','pèi'],['翅','chì'],['辱','rǔ'],['唇','chún'],['夏','xià'],['础','chǔ'],['破','pò'],['原','yuán'],['套','tào'],['逐','zhú'],['烈','liè'],['殊','shū'],['顾','gù'],['轿','jiào'],['较','jiào'],['顿','dùn'],['毙','bì'],['致','zhì'],['柴','chái'],['虑','lǜ'],['监','jiān'],['紧','jǐn'],['党','dǎng'],['晒','shài'],['眠','mián'],['晓','xiǎo'],['晃','huǎng'],['晌','shǎng'],['晕','yūn'],['蚊','wén'],['哨','shào'],['恩','ēn'],['唤','huàn'],['唉','āi'],['罢','bà'],['峰','fēng'],['贼','zéi'],['贿','huì'],['钱','qián'],['钳','qián'],['钻','zuān'],['铁','tiě'],['铃','líng'],['铅','qiān'],['缺','quē'],['氧','yǎng'],['特','tè'],['牺','xī'],['造','zào'],['乘','chéng'],['敌','dí'],['秤','chèng'],['租','zū'],['积','jī'],['秧','yāng'],['秩','zhì'],['称','chēng'],['秘','mì'],['透','tòu'],['笑','xiào'],['笋','sǔn'],['债','zhài'],['值','zhí'],['倚','yǐ'],['倾','qīng'],['倒','dào'],['倘','tǎng'],['俱','jù'],['倡','chàng'],['候','hòu'],['俯','fǔ'],['倍','bèi'],['倦','juàn'],['健','jiàn'],['臭','chòu'],['射','shè'],['躬','gōng'],['息','xī'],['徒','tú'],['徐','xú'],['舰','jiàn'],['舱','cāng'],['般','bān'],['航','háng'],['途','tú'],['爹','diē'],['颂','sòng'],['翁','wēng'],['脆','cuì'],['脂','zhī'],['胸','xiōng'],['胳','gē'],['脏','zàng'],['胶','jiāo'],['脑','nǎo'],['狸','lí'],['狼','láng'],['逢','féng'],['留','liú'],['皱','zhòu'],['饿','è'],['恋','liàn'],['桨','jiǎng'],['浆','jiāng'],['衰','shuāi'],['席','xí'],['准','zhǔn'],['座','zuò'],['脊','jí'],['症','zhèng'],['病','bìng'],['疾','jí'],['疼','téng'],['疲','pí'],['效','xiào'],['离','lí'],['唐','táng'],['资','zī'],['剖','pōu'],['竞','jìng'],['部','bù'],['旁','páng'],['旅','lǚ'],['畜','chù'],['阅','yuè'],['羞','xiū'],['瓶','píng'],['拳','quán'],['料','liào'],['益','yì'],['兼','jiān'],['烤','kǎo'],['烘','hōng'],['烦','fán'],['烧','shāo'],['烛','zhú'],['烟','yān'],['递','dì'],['涛','tāo'],['浙','zhè'],['涝','lào'],['酒','jiǔ'],['涉','shè'],['消','xiāo'],['浩','hào'],['涂','tú'],['浴','yù'],['浮','fú'],['流','liú'],['润','rùn'],['浪','làng'],['浸','jìn'],['涨','zhǎng'],['烫','tàng'],['涌','yǒng'],['悟','wù'],['悄','qiāo'],['悔','huǐ'],['悦','yuè'],['害','hài'],['宽','kuān'],['宵','xiāo'],['宴','yàn'],['宾','bīn'],['窄','zhǎi'],['容','róng'],['宰','zǎi'],['案','àn'],['朗','lǎng'],['诸','zhū'],['扇','shàn'],['袜','wà'],['袖','xiù'],['袍','páo'],['被','bèi'],['祥','xiáng'],['谁','shuí'],['调','diào'],['冤','yuān'],['谅','liàng'],['谈','tán'],['谊','yì'],['剥','bō'],['恳','kěn'],['展','zhǎn'],['剧','jù'],['屑','xiè'],['弱','ruò'],['陵','líng'],['陶','táo'],['陷','xiàn'],['陪','péi'],['娱','yú'],['娘','niáng'],['通','tōng'],['难','nán'],['预','yù'],['桑','sāng'],['绢','juàn'],['绣','xiù'],['验','yàn'],['继','jì'],['理','lǐ'],['捧','pěng'],['堵','dǔ'],['描','miáo'],['域','yù'],['掩','yǎn'],['捷','jié'],['排','pái'],['掉','diào'],['堆','duī'],['掀','xiān'],['授','shòu'],['掏','tāo'],['掠','lüè'],['培','péi'],['接','jiē'],['控','kòng'],['探','tàn'],['据','jù'],['掘','jué'],['职','zhí'],['基','jī'],['著','zhù'],['勒','lēi'],['萌','méng'],['萝','luó'],['菌','jūn'],['萄','táo'],['菊','jú'],['萍','píng'],['菠','bō'],['营','yíng'],['械','xiè'],['梦','mèng'],['梢','shāo'],['梅','méi'],['检','jiǎn'],['梳','shū'],['梯','tī'],['桶','tǒng'],['救','jiù'],['副','fù'],['票','piào'],['戚','qī'],['爽','shuǎng'],['聋','lóng'],['袭','xí'],['盛','shèng'],['辅','fǔ'],['辆','liàng'],['虚','xū'],['雀','què'],['堂','táng'],['常','cháng'],['匙','shi'],['晨','chén'],['睁','zhēng'],['眯','mī'],['眼','yǎn'],['悬','xuán'],['野','yě'],['啦','la'],['啄','zhuó'],['距','jù'],['跃','yuè'],['略','lüè'],['累','lèi'],['患','huàn'],['唯','wéi'],['崖','yá'],['崭','zhǎn'],['崇','chóng'],['圈','quān'],['铜','tóng'],['铲','chǎn'],['甜','tián'],['犁','lí'],['移','yí'],['笨','bèn'],['笼','lóng'],['笛','dí'],['符','fú'],['第','dì'],['敏','mǐn'],['袋','dài'],['悠','yōu'],['偿','cháng'],['偶','ǒu'],['偷','tōu'],['您','nín'],['售','shòu'],['停','tíng'],['偏','piān'],['得','dé'],['衔','xián'],['盘','pán'],['斜','xié'],['盒','hé'],['鸽','gē'],['悉','xī'],['欲','yù'],['彩','cǎi'],['领','lǐng'],['脚','jiǎo'],['脖','bó'],['脱','tuō'],['够','gòu'],['猜','cāi'],['猎','liè'],['猛','měng'],['馅','xiàn'],['馆','guǎn'],['凑','còu'],['毫','háo'],['麻','má'],['痒','yǎng'],['痕','hén'],['廊','láng'],['康','kāng'],['庸','yōng'],['鹿','lù'],['盗','dào'],['章','zhāng'],['竟','jìng'],['商','shāng'],['族','zú'],['旋','xuán'],['望','wàng'],['率','lǜ'],['着','zhe'],['盖','gài'],['粘','zhān'],['粗','cū'],['粒','lì'],['断','duàn'],['剪','jiǎn'],['兽','shòu'],['清','qīng'],['添','tiān'],['淋','lín'],['淹','yān'],['渠','qú'],['渐','jiàn'],['混','hùn'],['渔','yú'],['淘','táo'],['液','yè'],['淡','dàn'],['深','shēn'],['梁','liáng'],['渗','shèn'],['情','qíng'],['惜','xī'],['惭','cán'],['悼','dào'],['惧','jù'],['惕','tì'],['惊','jīng'],['惨','cǎn'],['惯','guàn'],['寇','kòu'],['寄','jì'],['宿','sù'],['窑','yáo'],['密','mì'],['谋','móu'],['谎','huǎng'],['祸','huò'],['谜','mí'],['逮','dǎi'],['敢','gǎn'],['屠','tú'],['弹','dàn'],['随','suí'],['隆','lóng'],['隐','yǐn'],['婚','hūn'],['婶','shěn'],['颈','jǐng'],['绩','jì'],['绪','xù'],['续','xù'],['骑','qí'],['绳','shéng'],['维','wéi'],['绵','mián'],['绸','chóu'],['琴','qín'],['斑','bān'],['替','tì'],['款','kuǎn'],['堪','kān'],['搭','dā'],['塔','tǎ'],['越','yuè'],['趁','chèn'],['趋','qū'],['超','chāo'],['提','tí'],['堤','dī'],['博','bó'],['揭','jiē'],['喜','xǐ'],['插','chā'],['揪','jiū'],['搜','sōu'],['煮','zhǔ'],['援','yuán'],['裁','cái'],['搁','gē'],['搂','lǒu'],['搅','jiǎo'],['握','wò'],['揉','róu'],['斯','sī'],['期','qī'],['欺','qī'],['联','lián'],['散','sàn'],['惹','rě'],['葬','zàng'],['葛','gé'],['董','dǒng'],['葡','pú'],['敬','jìng'],['葱','cōng'],['落','luò'],['朝','cháo'],['辜','gū'],['葵','kuí'],['棒','bàng'],['棋','qí'],['植','zhí'],['森','sēn'],['椒','jiāo'],['棵','kē'],['棍','gùn'],['棉','mián'],['棚','péng'],['棕','zōng'],['惠','huì'],['惑','huò'],['逼','bī'],['厨','chú'],['厦','shà'],['硬','yìng'],['确','què'],['雁','yàn'],['殖','zhí'],['裂','liè'],['雄','xióng'],['暂','zàn'],['雅','yǎ'],['辈','bèi'],['悲','bēi'],['紫','zǐ'],['辉','huī'],['敞','chǎng'],['赏','shǎng'],['掌','zhǎng'],['暑','shǔ'],['量','liàng'],['喷','pēn'],['晶','jīng'],['喇','lǎ'],['遇','yù'],['喊','hǎn'],['景','jǐng'],['践','jiàn'],['跌','diē'],['遗','yí'],['蛙','wā'],['蛛','zhū'],['蜓','tíng'],['喂','wèi'],['喘','chuǎn'],['喉','hóu'],['幅','fú'],['赌','dǔ'],['赔','péi'],['铸','zhù'],['铺','pù'],['链','liàn'],['销','xiāo'],['锁','suǒ'],['锄','chú'],['锅','guō'],['锈','xiù'],['锋','fēng'],['锐','ruì'],['智','zhì'],['毯','tǎn'],['剩','shèng'],['稍','shāo'],['程','chéng'],['稀','xī'],['税','shuì'],['筐','kuāng'],['筑','zhù'],['策','cè'],['筛','shāi'],['筒','tǒng'],['筋','jīn'],['筝','zhēng'],['傲','ào'],['傅','fù'],['牌','pái'],['堡','bǎo'],['集','jí'],['焦','jiāo'],['傍','bàng'],['储','chǔ'],['奥','ào'],['街','jiē'],['惩','chéng'],['御','yù'],['循','xún'],['艇','tǐng'],['舒','shū'],['番','fān'],['释','shì'],['禽','qín'],['腊','là'],['脾','pí'],['腔','qiāng'],['鲁','lǔ'],['猾','huá'],['然','rán'],['馋','chán'],['装','zhuāng'],['蛮','mán'],['痛','tòng'],['童','tóng'],['阔','kuò'],['善','shàn'],['羡','xiàn'],['普','pǔ'],['粪','fèn'],['尊','zūn'],['道','dào'],['曾','céng'],['焰','yàn'],['港','gǎng'],['渣','zhā'],['湿','shī'],['渴','kě'],['滑','huá'],['湾','wān'],['渡','dù'],['滋','zī'],['溉','gài'],['愤','fèn'],['慌','huāng'],['惰','duò'],['愧','kuì'],['愉','yú'],['慨','kǎi'],['割','gē'],['寒','hán'],['富','fù'],['窜','cuàn'],['窝','wō'],['遍','biàn'],['裕','yù'],['裤','kù'],['裙','qún'],['谣','yáo'],['谦','qiān'],['属','shǔ'],['屡','lǚ'],['强','qiáng'],['粥','zhōu'],['疏','shū'],['隔','gé'],['隙','xì'],['絮','xù'],['嫂','sǎo'],['登','dēng'],['缎','duàn'],['缓','huǎn'],['编','biān'],['骗','piàn'],['缘','yuán'],['瑞','ruì'],['魂','hún'],['肆','sì'],['摄','shè'],['摸','mō'],['填','tián'],['搏','bó'],['塌','tā'],['鼓','gǔ'],['摆','bǎi'],['携','xié'],['搬','bān'],['摇','yáo'],['搞','gǎo'],['塘','táng'],['摊','tān'],['蒜','suàn'],['勤','qín'],['鹊','què'],['墓','mù'],['幕','mù'],['蓬','péng'],['蓄','xù'],['蒙','méng'],['蒸','zhēng'],['献','xiàn'],['禁','jìn'],['楚','chǔ'],['槐','huái'],['榆','yú'],['楼','lóu'],['概','gài'],['赖','lài'],['酬','chóu'],['感','gǎn'],['碍','ài'],['碑','bēi'],['碎','suì'],['碰','pèng'],['碗','wǎn'],['碌','lù'],['零','líng'],['雹','báo'],['输','shū'],['督','dū'],['龄','líng'],['鉴','jiàn'],['睛','jīng'],['睬','cǎi'],['鄙','bǐ'],['愚','yú'],['盟','méng'],['歇','xiē'],['暗','àn'],['照','zhào'],['跨','kuà'],['跪','guì'],['跟','gēn'],['遣','qiǎn'],['蛾','é'],['蜂','fēng'],['嗓','sǎng'],['置','zhì'],['罪','zuì'],['罩','zhào'],['锡','xī'],['锣','luó'],['锤','chuí'],['锦','jǐn'],['键','jiàn'],['锯','jù'],['辞','cí'],['稠','chóu'],['愁','chóu'],['筹','chóu'],['签','qiān'],['简','jiǎn'],['毁','huǐ'],['舅','jiù'],['催','cuī'],['傻','shǎ'],['像','xiàng'],['躲','duǒ'],['微','wēi'],['愈','yù'],['遥','yáo'],['腰','yāo'],['腥','xīng'],['腹','fù'],['腾','téng'],['触','chù'],['解','jiě'],['酱','jiàng'],['痰','tán'],['廉','lián'],['新','xīn'],['韵','yùn'],['意','yì'],['粮','liáng'],['数','shù'],['煎','jiān'],['塑','sù'],['慈','cí'],['煤','méi'],['煌','huáng'],['漠','mò'],['源','yuán'],['滤','lǜ'],['滥','làn'],['滔','tāo'],['溪','xī'],['溜','liū'],['滚','gǔn'],['滨','bīn'],['粱','liáng'],['滩','tān'],['慎','shèn'],['誉','yù'],['塞','sāi'],['谨','jǐn'],['福','fú'],['群','qún'],['殿','diàn'],['辟','pì'],['障','zhàng'],['嫌','xián'],['嫁','jià'],['叠','dié'],['缝','fèng'],['缠','chán'],['静','jìng'],['碧','bì'],['璃','lí'],['撇','piē'],['嘉','jiā'],['摧','cuī'],['截','jié'],['誓','shì'],['境','jìng'],['摘','zhāi'],['摔','shuāi'],['聚','jù'],['蔽','bì'],['慕','mù'],['暮','mù'],['蔑','miè'],['模','mó'],['榴','liú'],['榜','bǎng'],['榨','zhà'],['歌','gē'],['遭','zāo'],['酷','kù'],['酿','niàng'],['磁','cí'],['愿','yuàn'],['需','xū'],['弊','bì'],['裳','shang'],['颗','kē'],['嗽','sòu'],['蜻','qīng'],['蜡','là'],['蝇','yíng'],['蜘','zhī'],['赚','zhuàn'],['锹','qiāo'],['锻','duàn'],['舞','wǔ'],['稳','wěn'],['箩','luó'],['管','guǎn'],['僚','liáo'],['魄','pò'],['貌','mào'],['膜','mó'],['膊','bó'],['膀','bǎng'],['鲜','xiān'],['疑','yí'],['馒','mán'],['裹','guǒ'],['敲','qiāo'],['豪','háo'],['膏','gāo'],['遮','zhē'],['腐','fǔ'],['竭','jié'],['端','duān'],['精','jīng'],['歉','qiàn'],['熄','xī'],['熔','róng'],['漆','qī'],['漂','piāo'],['漫','màn'],['滴','dī'],['演','yǎn'],['漏','lòu'],['寨','zhài'],['赛','sài'],['察','chá'],['蜜','mì'],['谱','pǔ'],['嫩','nèn'],['翠','cuì'],['凳','dèng'],['骡','luó'],['缩','suō'],['慧','huì'],['撕','sī'],['撒','sā'],['趣','qù'],['趟','tàng'],['撑','chēng'],['播','bō'],['撞','zhuàng'],['撤','chè'],['增','zēng'],['聪','cōng'],['蕉','jiāo'],['蔬','shū'],['横','héng'],['槽','cáo'],['樱','yīng'],['橡','xiàng'],['飘','piāo'],['醋','cù'],['醉','zuì'],['震','zhèn'],['霉','méi'],['瞒','mán'],['暴','bào'],['瞎','xiā'],['影','yǐng'],['踢','tī'],['踏','tà'],['踩','cǎi'],['踪','zōng'],['蝶','dié'],['蝴','hú'],['嘱','zhǔ'],['墨','mò'],['镇','zhèn'],['靠','kào'],['稻','dào'],['黎','lí'],['稿','gǎo'],['稼','jià'],['箱','xiāng'],['箭','jiàn'],['篇','piān'],['僵','jiāng'],['躺','tǎng'],['僻','pì'],['德','dé'],['艘','sōu'],['膝','xī'],['膛','táng'],['熟','shú'],['摩','mó'],['颜','yán'],['毅','yì'],['糊','hú'],['遵','zūn'],['潜','qián'],['潮','cháo'],['懂','dǒng'],['额','é'],['慰','wèi'],['劈','pī'],['燕','yàn'],['薯','shǔ'],['薪','xīn'],['薄','báo'],['颠','diān'],['橘','jú'],['整','zhěng'],['融','róng'],['醒','xǐng'],['餐','cān'],['蹄','tí'],['器','qì'],['赠','zèng'],['默','mò'],['镜','jìng'],['赞','zàn'],['篮','lán'],['邀','yāo'],['衡','héng'],['膨','péng'],['雕','diāo'],['磨','mó'],['凝','níng'],['辨','biàn'],['辩','biàn'],['糕','gāo'],['燃','rán'],['澡','zǎo'],['激','jī'],['懒','lǎn'],['壁','bì'],['避','bì'],['缴','jiǎo'],['戴','dài'],['鞠','jū'],['藏','cáng'],['霞','xiá'],['瞧','qiáo'],['蹈','dǎo'],['螺','luó'],['穗','suì'],['繁','fán'],['辫','biàn'],['赢','yíng'],['糟','zāo'],['糠','kāng'],['燥','zào'],['臂','bì'],['翼','yì'],['骤','zhòu'],['鞭','biān'],['覆','fù'],['蹦','bèng'],['镰','lián'],['翻','fān'],['鹰','yīng'],['警','jǐng'],['攀','pān'],['蹲','dūn'],['颤','chàn'],['瓣','bàn'],['爆','bào'],['疆','jiāng'],['壤','rǎng'],['耀','yào'],['躁','zào'],['嚼','jué'],['嚷','rǎng'],['籍','jí'],['魔','mó'],['灌','guàn'],['蠢','chǔn'],['霸','bà'],['露','lù'],['囊','náng'],['罐','guàn']];
+const CHAR_PY_COUNT = {}; CHARS.forEach(c=>{ CHAR_PY_COUNT[c[1]]=(CHAR_PY_COUNT[c[1]]||0)+1; });
+const CHARS_UNIQ = CHARS.filter(c=>CHAR_PY_COUNT[c[1]]===1);
+const RADICALS = [['清','三点水（氵）'],['河','三点水（氵）'],['江','三点水（氵）'],['妈','女字旁（女）'],['她','女字旁（女）'],['妹','女字旁（女）'],['们','单人旁（亻）'],['花','草字头（艹）'],['草','草字头（艹）'],['打','提手旁（扌）'],['拍','提手旁（扌）'],['抱','提手旁（扌）'],['树','木字旁（木）'],['林','木字旁（木）'],['村','木字旁（木）'],['说','言字旁（讠）'],['语','言字旁（讠）'],['讲','言字旁（讠）'],['跑','足字旁（足）'],['跳','足字旁（足）'],['吃','口字旁（口）'],['叫','口字旁（口）'],['明','日字旁（日）'],['晴','日字旁（日）'],['星','日字头（日）'],['眼','目字旁（目）'],['睛','目字旁（目）'],['睡','目字旁（目）'],['朋','月字旁（月）'],['脚','月字旁（月）'],['脸','月字旁（月）'],['狗','反犬旁（犭）'],['猫','反犬旁（犭）'],['鸡','鸟字旁（鸟）'],['笔','竹字头（竹）'],['想','心字底（心）'],['思','心字底（心）'],['国','国字框（囗）'],['医','三框儿（匚）'],['放','反文旁（攵）'],['雪','雨字头（雨）'],['灯','火字旁（火）'],['烧','火字旁（火）'],['秋','禾字旁（禾）'],['种','禾字旁（禾）'],['饭','食字旁（饣）'],['饱','食字旁（饣）'],['骑','马字旁（马）'],['过','走之旁（辶）'],['送','走之旁（辶）'],['爸','父字头（父）'],['岁','山字头（山）']];
+const STRUCTS = [['明','左右结构'],['朋','左右结构'],['妈','左右结构'],['林','左右结构'],['江','左右结构'],['湖','左右结构'],['桃','左右结构'],['灯','左右结构'],['桥','左右结构'],['校','左右结构'],['妹','左右结构'],['语','左右结构'],['安','上下结构'],['雷','上下结构'],['花','上下结构'],['早','上下结构'],['男','上下结构'],['梨','上下结构'],['草','上下结构'],['想','上下结构'],['菜','上下结构'],['空','上下结构'],['爸','上下结构'],['笔','上下结构'],['岁','上下结构'],['国','全包围结构'],['圆','全包围结构'],['园','全包围结构'],['回','全包围结构'],['同','半包围结构'],['远','半包围结构'],['问','半包围结构'],['床','半包围结构'],['送','半包围结构'],['边','半包围结构'],['房','半包围结构'],['进','半包围结构'],['座','半包围结构'],['匹','半包围结构'],['区','半包围结构']];
+const MEASURES = [['花','朵'],['书','本'],['鱼','条'],['马','匹'],['牛','头'],['伞','把'],['画','幅'],['笔','支'],['车','辆'],['树','棵'],['猫','只'],['鞋','双'],['纸','张'],['桥','座'],['船','艘'],['信','封'],['米饭','碗'],['小朋友','群'],['衣服','件'],['星星','颗'],['帽子','顶'],['西瓜','个'],['小河','条'],['骏马','匹'],['羊','只'],['花猫','只'],['牛奶','盒'],['面包','块'],['糖果','颗'],['飞机','架'],['汽车','辆'],['红旗','面'],['镜子','面'],['课本','本'],['铅笔','支']];
+const WORDS = [['太','阳'],['学','校'],['朋','友'],['快','乐'],['美','丽'],['飞','机'],['电','话'],['水','果'],['春','天'],['白','云'],['大','海'],['小','鸟'],['开','心'],['火','车'],['风','雨'],['名','字'],['书','包'],['花','朵'],['月','亮'],['羊','毛'],['月','光'],['明','亮'],['三','角'],['大','象'],['老','虎'],['熊','猫'],['铅','笔'],['橡','皮'],['书','桌'],['椅','子'],['水','杯'],['牛','奶'],['面','包'],['鸡','蛋'],['香','蕉'],['西','瓜'],['白','菜'],['小','草'],['大','树'],['红','花'],['白','雪'],['雨','伞'],['小','鱼'],['山','羊'],['木','马'],['沙','发'],['电','视']];
+const SM = [['b','bà'],['p','pó'],['m','mā'],['f','fó'],['d','dì'],['t','tǔ'],['n','nǚ'],['l','lè'],['g','gē'],['k','kě'],['h','hú'],['j','jī'],['q','qì'],['x','xī'],['zh','zhū'],['ch','chá'],['sh','shū'],['r','rì'],['z','zú'],['c','cā'],['s','sī'],['y','yú'],['w','wū']];
+const YM = [['a','mā'],['o','pó'],['e','hè'],['i','jī'],['u','tǔ'],['ü','nǚ'],['ai','bái'],['ei','měi'],['ui','shuǐ'],['ao','gāo'],['ou','dòu'],['iu','niú'],['ie','yé'],['üe','yuè'],['er','ér'],['an','shān'],['en','rén'],['in','xīn'],['un','lún'],['ang','láng'],['eng','dēng'],['ing','xīng'],['ong','lóng'],['uan','guān'],['uang','guāng'],['iong','xióng']];
+const ZT = ['zhi','chi','shi','ri','zi','ci','si','yi','wu','yu','ye','yue','yuan','yin','yun','ying'];
+const TONE_GROUPS = [
+  [['妈','mā'],['麻','má'],['马','mǎ'],['骂','mà']],
+  [['八','bā'],['拔','bá'],['把','bǎ'],['爸','bà']],
+  [['青','qīng'],['情','qíng'],['请','qǐng'],['庆','qìng']],
+  [['方','fāng'],['房','fáng'],['访','fǎng'],['放','fàng']],
+  [['东','dōng'],['同','tóng'],['懂','dǒng'],['动','dòng']],
+  [['七','qī'],['骑','qí'],['起','qǐ'],['气','qì']],
+  [['弯','wān'],['完','wán'],['晚','wǎn'],['万','wàn']],
+  [['花','huā'],['华','huá'],['化','huà']],
+  [['刀','dāo'],['岛','dǎo'],['到','dào']],
+  [['羊','yáng'],['养','yǎng'],['样','yàng']],
+  [['灯','dēng'],['等','děng'],['凳','dèng']],
+  [['书','shū'],['鼠','shǔ'],['树','shù']]
+];
+const CLOCKS = [];
+const MONEY_Q = [
+  {stem:'1 元 = （ ）角', ans:'10角', wrongs:['1角','100角','5角']},
+  {stem:'5角 + 5角 = （ ）', ans:'1元', wrongs:['1角','10元','5元']},
+  {stem:'1元 - 3角 = （ ）角', ans:'7角', wrongs:['3角','4角','8角']},
+  {stem:'一个本子 8 角，付 1 元，应找回（ ）角', ans:'2角', wrongs:['1角','3角','5角']},
+  {stem:'6角 + 4角 = （ ）元', ans:'1元', wrongs:['10元','2元','1角']},
+  {stem:'一支铅笔 5 角，一块橡皮 3 角，一共（ ）角', ans:'8角', wrongs:['2角','7角','9角']},
+  {stem:'2元 = （ ）角', ans:'20角', wrongs:['2角','12角','200角']},
+  {stem:'3元 + 5元 = （ ）元', ans:'8元', wrongs:['7元','9元','15元']},
+  {stem:'10元 - 4元 = （ ）元', ans:'6元', wrongs:['5元','7元','14元']},
+  {stem:'1元可以换（ ）个5角', ans:'2个', wrongs:['1个','5个','10个']},
+  {stem:'1角 = （ ）分', ans:'10分', wrongs:['1分','5分','100分']},
+  {stem:'一盒牛奶 2元5角，付 3 元，找回（ ）', ans:'5角', wrongs:['1元','2角','3角']},
+  {stem:'买 4 角的糖，付 1 元，找回（ ）', ans:'6角', wrongs:['4角','5角','7角']},
+  {stem:'1张10元可以换（ ）张5元', ans:'2张', wrongs:['1张','5张','10张']},
+  {stem:'2张5元一共是（ ）元', ans:'10元', wrongs:['5元','7元','20元']},
+  {stem:'3元 = （ ）角', ans:'30角', wrongs:['3角','13角','300角']},
+  {stem:'50角 = （ ）元', ans:'5元', wrongs:['50元','10元','15元']},
+  {stem:'买铅笔用去3元，付了5元，应找回（ ）', ans:'2元', wrongs:['1元','3元','8元']},
+  {stem:'一盒饼干4元，一瓶水2元，一共（ ）元', ans:'6元', wrongs:['2元','5元','8元']},
+  {stem:'1张20元可以换（ ）张10元', ans:'2张', wrongs:['1张','4张','20张']},
+  {stem:'8角 + 2角 = （ ）', ans:'1元', wrongs:['10元','2元','8角']},
+  {stem:'一包糖 1元2角，两包一共（ ）', ans:'2元4角', wrongs:['2元2角','1元4角','4元']},
+  {stem:'10元 - 2元5角 = （ ）', ans:'7元5角', wrongs:['8元5角','7元','12元5角']}
+];
+const GREET_Q = [
+  {stem:'早上见到老师，应该说：', ans:'Good morning!', wrongs:['Good night!','Goodbye!','Thank you!']},
+  {stem:'别人对你说 Thank you，你应该说：', ans:"You're welcome.", wrongs:['Goodbye!','Hello!','Sorry!']},
+  {stem:'别人问你 How are you?，你可以回答：', ans:"I'm fine, thank you.", wrongs:['Good morning!','Goodbye!','Yes, I do.']},
+  {stem:'放学和老师同学告别，说：', ans:'Goodbye!', wrongs:['Good morning!','Hello!','Thank you!']},
+  {stem:'第一次见到新朋友，说：', ans:'Nice to meet you.', wrongs:['Good night!','Goodbye!','See you.']},
+  {stem:'晚上睡觉前，对家人说：', ans:'Good night!', wrongs:['Good morning!','Hello!','Thank you!']},
+  {stem:'别人帮助了你，你应该说：', ans:'Thank you!', wrongs:['Goodbye!','Good night!','Hello!']},
+  {stem:'别人对你说 Sorry，你可以回答：', ans:"That's OK.", wrongs:['Good morning!','Thank you!','Goodbye!']},
+  {stem:'别人祝你 Happy birthday!，你应该说：', ans:'Thank you!', wrongs:['Good night!','Sorry!','See you!']},
+  {stem:'想知道对方叫什么名字，可以问：', ans:"What's your name?", wrongs:['How are you?','How old are you?','Good morning!']},
+  {stem:'对方问 How old are you?，可以回答：', ans:"I'm six.", wrongs:['Good morning!','My name is Tom.','Thank you!']},
+  {stem:'和老朋友见面打招呼，说：', ans:'Hello!', wrongs:['Goodbye!','Good night!','Sorry!']},
+  {stem:'别人说 Nice to meet you.，你可以回答：', ans:'Nice to meet you, too.', wrongs:['Good night!','Sorry!','Goodbye!']},
+  {stem:'表示“再见”，可以说：', ans:'See you!', wrongs:['Hello!','Thank you!','Good morning!']},
+  {stem:'早上见面打招呼，说：', ans:'Good morning!', wrongs:['Good afternoon!','Good night!','Goodbye!']},
+  {stem:'下午见到老师，说：', ans:'Good afternoon!', wrongs:['Good morning!','Good night!','Sorry!']},
+  {stem:'别人说 Happy New Year!，你可以回答：', ans:'Happy New Year!', wrongs:['Good night!','Sorry!','Goodbye!']},
+  {stem:'别人说 Good luck!，你可以回答：', ans:'Thank you!', wrongs:['Goodbye!','Sorry!','Good morning!']},
+  {stem:'第一次见面，对方说 How do you do?，你可以回答：', ans:'How do you do?', wrongs:['Goodbye!','Good night!','Sorry!']},
+  {stem:'Excuse me 的意思是：', ans:'打扰一下', wrongs:['谢谢你','再见','早上好']},
+  {stem:'Good afternoon 的意思是：', ans:'下午好', wrongs:['早上好','晚安','再见']},
+  {stem:'Good night 的意思是：', ans:'晚安', wrongs:['下午好','你好','谢谢']}
+];
+const CLASSIFY_Q = [
+  {ans:'胡萝卜', wrongs:['苹果','香蕉','葡萄']},
+  {ans:'铅笔', wrongs:['猫','狗','兔子']},
+  {ans:'桌子', wrongs:['铅笔','橡皮','尺子']},
+  {ans:'西瓜', wrongs:['老虎','狮子','大象']},
+  {ans:'小狗', wrongs:['红色','蓝色','绿色']},
+  {ans:'雨伞', wrongs:['晴天','阴天','雨天']},
+  {ans:'书包', wrongs:['眼睛','耳朵','鼻子']},
+  {ans:'苹果', wrongs:['爸爸','妈妈','哥哥']},
+  {ans:'草莓', wrongs:['猴子','鸭子','小狗']},
+  {ans:'汽车', wrongs:['眼睛','耳朵','鼻子']},
+  {ans:'香蕉', wrongs:['铅笔','橡皮','尺子']},
+  {ans:'椅子', wrongs:['苹果','梨','桃子']},
+  {ans:'下雨', wrongs:['红色','蓝色','黄色']},
+  {ans:'太阳', wrongs:['眼睛','鼻子','嘴巴']},
+  {ans:'牛奶', wrongs:['铅笔','书包','橡皮']},
+  {ans:'燕子', wrongs:['老虎','大象','熊猫']},
+  {ans:'西瓜', wrongs:['汽车','火车','飞机']},
+  {ans:'帽子', wrongs:['苹果','香蕉','橘子']},
+  {ans:'黄瓜', wrongs:['狮子','老虎','猴子']},
+  {ans:'老师', wrongs:['苹果','香蕉','西瓜']},
+  {ans:'老虎', wrongs:['白菜','萝卜','土豆']},
+  {ans:'大象', wrongs:['白菜','黄瓜','番茄']},
+  {ans:'苹果', wrongs:['铅笔','尺子','橡皮']},
+  {ans:'毛衣', wrongs:['苹果','香蕉','西瓜']},
+  {ans:'足球', wrongs:['眼睛','耳朵','鼻子']},
+  {ans:'雨伞', wrongs:['小狗','小猫','小兔']},
+  {ans:'松树', wrongs:['铅笔','书包','橡皮']},
+  {ans:'火车', wrongs:['老虎','大象','熊猫']},
+  {ans:'葡萄', wrongs:['桌子','椅子','床']},
+  {ans:'嘴巴', wrongs:['红色','蓝色','黄色']},
+  {ans:'太阳', wrongs:['铅笔','橡皮','尺子']}
+];
+const EVENT_Q = [
+  {stem:'早上起床后，第一件事通常是？', ans:'穿衣服', wrongs:['吃午饭','睡觉','放学回家']},
+  {stem:'刷牙洗脸之后，接下来通常是？', ans:'吃早饭', wrongs:['睡觉','吃晚饭','上体育课']},
+  {stem:'放学回家后，通常先做什么？', ans:'写作业', wrongs:['吃早饭','起床','睡午觉']},
+  {stem:'晚上睡觉前，应该先做什么？', ans:'刷牙', wrongs:['吃早饭','去上学','起床']},
+  {stem:'种向日葵的正确顺序是？', ans:'播种→浇水→发芽→开花', wrongs:['开花→播种→发芽','发芽→播种→开花','浇水→开花→播种']},
+  {stem:'过马路时，正确的做法是？', ans:'走斑马线看红绿灯', wrongs:['闭着眼睛跑过去','在马路上玩球','翻栏杆']},
+  {stem:'吃完饭以后，应该怎么做？', ans:'帮忙收拾碗筷', wrongs:['马上躺下睡觉','把碗扔在地上','立刻吃零食']},
+  {stem:'写完作业后，应该先做什么？', ans:'整理好书包', wrongs:['把书撕掉','把本子乱扔','不用管']},
+  {stem:'一年四季的正确顺序是？', ans:'春→夏→秋→冬', wrongs:['春→秋→夏→冬','冬→夏→春→秋','夏→春→冬→秋']},
+  {stem:'洗手的正确顺序是？', ans:'湿手→抹肥皂→搓一搓→冲干净', wrongs:['冲干净→湿手→抹肥皂→搓一搓','抹肥皂→湿手→搓一搓→冲干净','搓一搓→湿手→冲干净→抹肥皂']},
+  {stem:'种树的正确顺序是？', ans:'挖坑→放树苗→填土→浇水', wrongs:['浇水→挖坑→填土→放树苗','填土→放树苗→挖坑→浇水','放树苗→浇水→挖坑→填土']},
+  {stem:'泡茶的顺序是？', ans:'烧水→放茶叶→倒水→泡好', wrongs:['放茶叶→烧水→泡好→倒水','泡好→烧水→放茶叶→倒水','倒水→泡好→烧水→放茶叶']},
+  {stem:'早上起床的正确顺序是？', ans:'穿衣→刷牙→洗脸→吃早饭', wrongs:['吃早饭→穿衣→刷牙→洗脸','刷牙→吃早饭→穿衣→洗脸','洗脸→吃早饭→刷牙→穿衣']},
+  {stem:'过马路时，正确的做法是？', ans:'走斑马线，看红绿灯', wrongs:['闭着眼睛跑过去','在马路上踢球','翻越护栏']},
+  {stem:'吃饭前应该先做什么？', ans:'洗手', wrongs:['看电视','玩玩具','睡觉']},
+  {stem:'打喷嚏时，应该怎么做？', ans:'用手肘遮住口鼻', wrongs:['对着别人打','大声喊叫','捂着耳朵']},
+  {stem:'咳嗽或打喷嚏后，应该做什么？', ans:'洗手', wrongs:['揉眼睛','吃零食','不用管']},
+  {stem:'看书时，正确的做法是？', ans:'坐正，眼睛离书远一点', wrongs:['躺在床上看书','在很暗的地方看','边走边看']},
+  {stem:'剪指甲时，应该怎么做？', ans:'请大人帮忙，小心地剪', wrongs:['用牙咬','用手撕','用剪刀乱剪']},
+  {stem:'玩完玩具后，应该怎么做？', ans:'把玩具收拾好', wrongs:['扔在地上','藏起来','不用管']},
+  {stem:'想借别人的玩具时，应该怎么说？', ans:'请问我可以玩一下吗？', wrongs:['直接抢过来','大声哭闹','推别人']},
+  {stem:'上完厕所后，应该做什么？', ans:'冲水并洗手', wrongs:['不洗手就跑','玩水','什么都不做']}
+];
+const REASON_Q = [
+  {stem:'小明比小红高，小红比小刚高。谁最高？', ans:'小明', wrongs:['小红','小刚','一样高']},
+  {stem:'1个苹果和2个橘子一样重。1个苹果等于几个橘子？', ans:'2个', wrongs:['1个','3个','4个']},
+  {stem:'1个西瓜=2个菠萝，1个菠萝=2个苹果。1个西瓜=几个苹果？', ans:'4个', wrongs:['2个','3个','6个']},
+  {stem:'小朋友排队，小红前面有2人，后面有3人。这一队一共几人？', ans:'6人', wrongs:['5人','4人','7人']},
+  {stem:'哥哥有5颗糖，给弟弟1颗后两人一样多。弟弟原来有几颗？', ans:'3颗', wrongs:['4颗','2颗','5颗']},
+  {stem:'按规律填数：1, 3, 5, 7, （ ）', ans:'9', wrongs:['8','10','11']},
+  {stem:'小红比小明矮，小明比小刚矮。谁最矮？', ans:'小红', wrongs:['小明','小刚','一样高']},
+  {stem:'3个苹果和1个菠萝一样重。1个菠萝等于几个苹果？', ans:'3个', wrongs:['1个','2个','4个']},
+  {stem:'排队时从前面数小明是第3个，从后面数是第2个。这一队一共几人？', ans:'4人', wrongs:['5人','6人','3人']},
+  {stem:'小明有4本书，小红比小明多2本。小红有几本？', ans:'6本', wrongs:['2本','5本','7本']},
+  {stem:'一根绳子剪两刀，可以分成几段？', ans:'3段', wrongs:['2段','4段','1段']},
+  {stem:'妈妈买回5个苹果，吃了2个，还剩几个？', ans:'3个', wrongs:['2个','4个','7个']},
+  {stem:'按规律填数：2, 4, 6, 8, （ ）', ans:'10', wrongs:['9','11','12']},
+  {stem:'姐姐8岁，妹妹比姐姐小3岁。妹妹几岁？', ans:'5岁', wrongs:['4岁','6岁','11岁']},
+  {stem:'小兔比小狗高，小狗比小猫高。谁最矮？', ans:'小猫', wrongs:['小兔','小狗','一样高']},
+  {stem:'排队时，小明前面有3人，后面有2人。这一队一共几人？', ans:'6人', wrongs:['5人','4人','7人']},
+  {stem:'树上有5只小鸟，飞走2只，又飞来3只。现在有几只？', ans:'6只', wrongs:['4只','5只','10只']},
+  {stem:'树上有7个苹果，掉下3个，还剩几个？', ans:'4个', wrongs:['3个','5个','10个']},
+  {stem:'按规律填数：5, 10, 15, 20, （ ）', ans:'25', wrongs:['21','24','30']},
+  {stem:'按规律填数：10, 8, 6, 4, （ ）', ans:'2', wrongs:['3','1','0']},
+  {stem:'小红有6支笔，给小明2支后两人一样多。小明原来有几支？', ans:'2支', wrongs:['4支','3支','6支']},
+  {stem:'姐姐比弟弟大2岁，今年姐姐7岁。弟弟几岁？', ans:'5岁', wrongs:['4岁','6岁','9岁']},
+  {stem:'一根绳子对折一次后长4米，原来长几米？', ans:'8米', wrongs:['4米','2米','6米']},
+  {stem:'3个小朋友，每两人握一次手，一共握几次？', ans:'3次', wrongs:['2次','4次','6次']},
+  {stem:'1个西瓜可以换2个桃子，2个西瓜可以换几个桃子？', ans:'4个', wrongs:['2个','3个','6个']}
+];
+const SHAPES = [{n:'圆形',s:'●'},{n:'三角形',s:'▲'},{n:'正方形',s:'■'},{n:'长方形',s:'▬'}];
+const COUNT_EMOJI = ['🍎','🍓','🐥','⭐','🌸','🚗','🐟','🎈'];
+const ORD_EMOJI = ['🐶','🐱','🐰','🐻','🦊','🐼','🦁','🐸'];
+const PAT_EMOJI = ['🔴','🔵','🟡','🟢','🟣','🟠'];
+
+function loopN(n, fn){ const out=[]; const seen=new Set(); let g=0;
+  while(out.length<n && g++<n*40){ const q=fn(); if(q && !seen.has(q.stem)){ seen.add(q.stem); out.push(q); } }
+  while(out.length<n){ out.push(fn()); } return out; }
+function isYoung(){ return state.stage==='seed'||state.stage==='middle'; }
+function vocabGen(cat,n){ const list=VOCAB[cat]||[];
+  return loopN(n,()=>{ const [w,e]=pick(list); const others=shuffle(list.filter(x=>x[0]!==w)).slice(0,3);
+    if(isYoung()){ const o=makeOpts(e,others.map(x=>x[1])); return {stem:'🔊 听一听，是哪一个？',options:o.options,answer:o.answer,say:w,lang:'en-US',autoSpeak:true}; }
+    const o=makeOpts(w,others.map(x=>x[0])); return {stem:`${e} 用英语怎么说？`, options:o.options, answer:o.answer, say:w, lang:'en-US'}; }); }
+
+const GEN = {
+  add10(n){return loopN(n,()=>{const M=state.stage==='seed'?5:10;const a=ri(1,M-1),b=ri(1,M-a),ans=a+b;const o=makeOpts(ans,[ans+1,ans-1,ans+2,ans-2]);return {stem:isYoung()?`${a} 加 ${b} 等于几？`:`${a} + ${b} = ?`,options:o.options,answer:o.answer};});},
+  sub10(n){return loopN(n,()=>{const M=state.stage==='seed'?5:10;const a=ri(2,M),b=ri(1,a),ans=a-b;const o=makeOpts(ans,[ans+1,ans-1,ans+2,ans-2]);return {stem:isYoung()?`${a} 减 ${b} 等于几？`:`${a} - ${b} = ?`,options:o.options,answer:o.answer};});},
+  add20(n){return loopN(n,()=>{const a=ri(2,19),b=ri(1,20-a),ans=a+b;const o=makeOpts(ans,[ans+1,ans-1,ans+2,ans-2]);return {stem:`${a} + ${b} = ?`,options:o.options,answer:o.answer};});},
+  sub20(n){return loopN(n,()=>{const a=ri(3,20),b=ri(1,a-1),ans=a-b;const o=makeOpts(ans,[ans+1,ans-1,ans+2,ans-2]);return {stem:`${a} - ${b} = ?`,options:o.options,answer:o.answer};});},
+  compare(n){return loopN(n,()=>{const R=state.stage==='seed'?5:20;const a=ri(0,R),b=ri(0,R);const ans=a>b?'>':(a<b?'<':'=');const o=makeOpts(ans,['>','<','=']);return {stem:`${a}  ○  ${b}，圆圈里填什么？`,options:o.options,answer:o.answer};});},
+  decompose(n){return loopN(n,()=>{const total=state.stage==='seed'?ri(3,5):ri(5,10),a=ri(1,total-1),ans=total-a;const o=makeOpts(ans,[ans+1,ans-1,ans+2]);return {stem:`${total} 可以分成 ${a} 和几？`,options:o.options,answer:o.answer};});},
+  shape(n){return loopN(n,()=>{const c=pick(SHAPES);const ans=`${c.s} ${c.n}`;const others=SHAPES.filter(x=>x!==c).map(x=>`${x.s} ${x.n}`);const o=makeOpts(ans,others);return {stem:`下面哪个是${c.n}？`,options:o.options,answer:o.answer};});},
+  clock(n){return loopN(n,()=>{const half=Math.random()<.5,h=ri(1,12),fmt=x=>((x-1+12)%12)+1;
+    if(!half){const ans=`${h}:00`;const o=makeOpts(ans,[fmt(h+1)+':00',fmt(h-1)+':00',fmt(h+2)+':00']);return {stem:`分针指向12，时针指向${h}，现在是几点？`,options:o.options,answer:o.answer};}
+    const ans=`${h}:30`;const o=makeOpts(ans,[fmt(h+1)+':30',fmt(h-1)+':30',fmt(h+2)+':30']);return {stem:`分针指向6，时针走过${h}，现在是几点？`,options:o.options,answer:o.answer};});},
+  money(n){return loopN(n,()=>{const q=pick(MONEY_Q);const o=makeOpts(q.ans,q.wrongs);return {stem:q.stem,options:o.options,answer:o.answer};});},
+  count(n){return loopN(n,()=>{const num=ri(1,state.stage==='seed'?5:10),e=pick(COUNT_EMOJI);const o=makeOpts(num,[num+1,num-1,num+2]);return {stem:'数一数，一共有几个？',big:e.repeat(num),options:o.options,answer:o.answer};});},
+  oddEven(n){return loopN(n,()=>{const wantOdd=Math.random()<.5;const pool=wantOdd?[1,3,5,7,9,11,13,15,17,19]:[2,4,6,8,10,12,14,16,18,20];const ans=pick(pool);const opp=wantOdd?[2,4,6,8,10,12,14,16,18,20]:[1,3,5,7,9,11,13,15,17,19];const o=makeOpts(ans,shuffle(opp).slice(0,3));return {stem:wantOdd?'下面哪个是单数？':'下面哪个是双数？',options:o.options,answer:o.answer};});},
+  ordinal(n){return loopN(n,()=>{const len=state.stage==='seed'?3:5,seq=shuffle(ORD_EMOJI).slice(0,len),k=ri(1,len),ans=seq[k-1];const o=makeOpts(ans,seq.filter(x=>x!==ans));return {stem:`从左往右数，第 ${k} 个是什么？`,big:seq.join(''),options:o.options,answer:o.answer};});},
+  numPattern(n){return loopN(n,()=>{const step=state.stage==='seed'?1:pick([1,2]),start=ri(1,6);const a=start,b=start+step,c=start+2*step,d=start+3*step,ans=start+4*step;const o=makeOpts(ans,[ans+step,ans-step,ans+1]);return {stem:`找规律：${a}, ${b}, ${c}, ${d}, （ ）`,options:o.options,answer:o.answer};});},
+  letterMatch(n){return loopN(n,()=>{const up=String.fromCharCode(65+ri(0,25)),ans=up.toLowerCase();const others=shuffle('abcdefghijklmnopqrstuvwxyz'.split('').filter(x=>x!==ans)).slice(0,3);const o=makeOpts(ans,others);return {stem:`大写字母 ${up} 对应的小写是？`,big:up,options:o.options,answer:o.answer};});},
+  letterOrder(n){return loopN(n,()=>{const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ',idx=ri(0,22),seq=[...L.slice(idx,idx+3)],ans=L[idx+3];const others=shuffle(L.split('').filter(x=>x!==ans)).slice(0,3);const o=makeOpts(ans,others);return {stem:`${seq.join(' ')} 后面是哪个字母？`,options:o.options,answer:o.answer};});},
+  vocabFruit(n){return vocabGen('fruit',n);},
+  vocabAnimal(n){return vocabGen('animal',n);},
+  vocabColor(n){return vocabGen('color',n);},
+  vocabBody(n){return vocabGen('body',n);},
+  vocabFood(n){return vocabGen('food',n);},
+  vocabSchool(n){return vocabGen('school',n);},
+  vocabTransport(n){return vocabGen('transport',n);},
+  vocabFamily(n){return vocabGen('family',n);},
+  vocabNature(n){return vocabGen('nature',n);},
+  vocabClothes(n){return vocabGen('clothes',n);},
+  vocabActions(n){return vocabGen('actions',n);},
+  vocabJobs(n){return vocabGen('jobs',n);},
+  vocabMix(n){const cats=Object.keys(VOCAB);return loopN(n,()=>vocabGen(pick(cats),1)[0]);},
+  numbersEn(n){return loopN(n,()=>{const num=ri(1,20);
+    if(Math.random()<.5){const ans=NUM_EN[num-1];const others=shuffle(NUM_EN.filter((_,i)=>i!==num-1)).slice(0,3);const o=makeOpts(ans,others);return {stem:`数字 ${num} 用英语怎么说？`,options:o.options,answer:o.answer};}
+    const o=makeOpts(num,[num+1,num-1,num+2]);return {stem:`“${NUM_EN[num-1]}” 是数字几？`,options:o.options,answer:o.answer};});},
+  greetings(n){return loopN(n,()=>{const q=pick(GREET_Q);const o=makeOpts(q.ans,q.wrongs);return {stem:q.stem,options:o.options,answer:o.answer,long:true};});},
+  listening(n){if(isYoung())return loopN(n,()=>vocabGen(pick(Object.keys(VOCAB)),1)[0]);const all=Object.values(VOCAB).flat();return loopN(n,()=>{const [w]=pick(all);const others=shuffle(all.filter(x=>x[0]!==w)).slice(0,3).map(x=>x[0]);const o=makeOpts(w,others);return {stem:'🔊 听一听，选出你听到的单词',options:o.options,answer:o.answer,say:w,lang:'en-US',autoSpeak:true};});},
+  charRead(n){return loopN(n,()=>{const [c,py]=pick(CHARS);
+    if(Math.random()<.5){const others=shuffle(CHARS.filter(x=>x[1]!==py)).slice(0,3).map(x=>x[1]);const o=makeOpts(py,others);return {stem:`“${c}” 的读音是？`,big:c,options:o.options,answer:o.answer};}
+    const others=shuffle(CHARS_UNIQ.filter(x=>x[0]!==c)).slice(0,3).map(x=>x[0]);const o=makeOpts(c,others);return {stem:`读音 “${py}” 是哪个字？`,options:o.options,answer:o.answer};});},
+  radical(n){return loopN(n,()=>{const [c,r]=pick(RADICALS);const others=shuffle(RADICALS.filter(x=>x[1]!==r)).slice(0,3).map(x=>x[1]);const o=makeOpts(r,others);return {stem:`“${c}” 字的偏旁是？`,big:c,options:o.options,answer:o.answer};});},
+  structure(n){return loopN(n,()=>{const [c,s]=pick(STRUCTS);const all=['左右结构','上下结构','全包围结构','半包围结构'];const o=makeOpts(s,all.filter(x=>x!==s));return {stem:`“${c}” 是什么结构？`,big:c,options:o.options,answer:o.answer};});},
+  measure(n){return loopN(n,()=>{const [w,m]=pick(MEASURES);const others=shuffle(MEASURES.filter(x=>x[1]!==m)).slice(0,3).map(x=>x[1]);const o=makeOpts(m,others);return {stem:`一（ ）${w}`,options:o.options,answer:o.answer};});},
+  wordBuild(n){return loopN(n,()=>{const [c,w]=pick(WORDS);const others=shuffle(WORDS.filter(x=>x[1]!==w)).slice(0,3).map(x=>x[1]);const o=makeOpts(w,others);return {stem:`“${c}” 和哪个字组成词语？`,big:c,options:o.options,answer:o.answer};});},
+  shengmu(n){return loopN(n,()=>{const [s,syl]=pick(SM);const others=shuffle(SM.filter(x=>x[0]!==s)).slice(0,3).map(x=>x[0]);const o=makeOpts(s,others);return {stem:`音节 “${syl}” 的声母是？`,options:o.options,answer:o.answer};});},
+  yunmu(n){return loopN(n,()=>{const [y,syl]=pick(YM);const others=shuffle(YM.filter(x=>x[0]!==y)).slice(0,3).map(x=>x[0]);const o=makeOpts(y,others);return {stem:`音节 “${syl}” 的韵母是？`,options:o.options,answer:o.answer};});},
+  zhengti(n){return loopN(n,()=>{const ans=pick(ZT);const bad=['ba','ma','di','tu','ke','he','ji','qi','xi','du','na','lo'];const o=makeOpts(ans,shuffle(bad).slice(0,3));return {stem:'下面哪个是整体认读音节？',options:o.options,answer:o.answer};});},
+  tone(n){return loopN(n,()=>{const grp=pick(TONE_GROUPS),[c,py]=pick(grp);const others=grp.filter(x=>x[1]!==py).map(x=>x[1]);const o=makeOpts(py,others);return {stem:`“${c}” 的正确拼音是？`,big:c,options:o.options,answer:o.answer};});},
+  'üRule'(n){return loopN(n,()=>{const q=pick([{stem:'j 和 ü 相拼，正确写法是？',ans:'ju',wrongs:['jü','jv','jüe']},{stem:'q 和 ü 相拼，正确写法是？',ans:'qu',wrongs:['qü','qv','qüe']},{stem:'x 和 ü 相拼，正确写法是？',ans:'xu',wrongs:['xü','xv','xüe']},{stem:'y 和 ü 相拼，正确写法是？',ans:'yu',wrongs:['yü','yv','yüe']},{stem:'j q x y 见了 ü，要怎么做？',ans:'去掉两点',wrongs:['加上两点','保留两点不变','变成 u 还加两点']}]);const o=makeOpts(q.ans,q.wrongs);return {stem:q.stem,options:o.options,answer:o.answer,long:true};});},
+  pinyinMatch(n){return loopN(n,()=>{const [c,py]=pick(CHARS_UNIQ);const others=shuffle(CHARS_UNIQ.filter(x=>x[0]!==c)).slice(0,3).map(x=>x[0]);const o=makeOpts(c,others);return {stem:`读音 “${py}” 是哪个字？`,options:o.options,answer:o.answer};});},
+  patternEmoji(n){return loopN(n,()=>{const p=pick([2,3]),unit=shuffle(PAT_EMOJI).slice(0,p),len=p*2,seq=[];for(let i=0;i<len;i++)seq.push(unit[i%p]);const ans=unit[len%p];const others=shuffle(PAT_EMOJI.filter(x=>x!==ans)).slice(0,3);const o=makeOpts(ans,others);return {stem:'找规律，下一个是什么？',big:seq.join(''),options:o.options,answer:o.answer};});},
+  classify(n){return loopN(n,()=>{const q=pick(CLASSIFY_Q);const o=makeOpts(q.ans,q.wrongs);return {stem:'下面哪个和其他三个不是同一类？',options:o.options,answer:o.answer};});},
+  sortNum(n){return loopN(n,()=>{const nums=[];while(nums.length<4){const x=ri(1,20);if(!nums.includes(x))nums.push(x);}const askMax=Math.random()<.5,ans=askMax?Math.max(...nums):Math.min(...nums);const o=makeOpts(ans,nums.filter(x=>x!==ans));return {stem:askMax?'下面哪个数最大？':'下面哪个数最小？',options:o.options,answer:o.answer};});},
+  sortEvent(n){return loopN(n,()=>{const q=pick(EVENT_Q);const o=makeOpts(q.ans,q.wrongs);return {stem:q.stem,options:o.options,answer:o.answer,long:true};});},
+  reasoning(n){return loopN(n,()=>{const q=pick(REASON_Q);const o=makeOpts(q.ans,q.wrongs);return {stem:q.stem,options:o.options,answer:o.answer};});},
+  memory(n){return loopN(n,()=>{const seq=shuffle(ORD_EMOJI).slice(0,3),k=ri(1,3),ans=seq[k-1];const others=shuffle(ORD_EMOJI.filter(x=>!seq.includes(x))).slice(0,3);const o=makeOpts(ans,others);return {mem:true,seq,k,stem:`记住顺序，第 ${k} 个是什么？`,options:o.options,answer:o.answer};});}
+};
+function buildQuestions(gid,count){
+  if(gid==='mixed'){const pool=Object.values(stageGames()).flat().filter(k=>GEN[k]&&k!=='mixed');const chosen=shuffle(pool).slice(0,count);const qs=[];for(const g of chosen){const arr=GEN[g](1);if(arr&&arr[0]){arr[0].gid=g;qs.push(arr[0]);}}return qs;}
+  return GEN[gid](count).map(q=>{q.gid=gid;return q;});
+}
+
+/* ================= 路由与渲染引擎 ================= */
+function parseHash(){ const h=(location.hash||'').replace(/^#\/?/,''); return h.split('/').filter(Boolean).map(s=>{try{return decodeURIComponent(s);}catch(e){return s;}}); }
+function go(h){ const cur='#'+(location.hash||'').replace(/^#?/,''); if(location.hash===h){ router(); } else { location.hash=h; } }
+function router(){
+  stopSpeak(); clearTimeout(state.memTimer);
+  const p=parseHash(), name=p[0]||'home';
+  window.scrollTo(0,0);
+  if(name==='poem' && p[1]){ renderPoemDetail(p[1]); return; }
+  const map={home:renderHome,map:renderMap,module:renderModule,play:renderPlay,poem:renderPoemHome,ai:renderAI,study:renderStudy,wrong:renderWrong,calendar:renderCalendar,poemReview:renderPoemReview,profiles:renderProfiles,reviewPlay:renderReviewSession,account:renderAccount};
+  const fn=map[name];
+  if(typeof fn==='function'){ fn(...p.slice(1)); } else { renderHome(); }
+}
+function topbar(backHash){
+  return `<div class="topbar">${backHash
+    ? `<button class="icon-btn" data-act="goto" data-hash="${backHash}" aria-label="返回">‹</button>`
+    : `<button class="icon-btn" data-act="toggleSound" aria-label="声音开关">${state.sound?'🔊':'🔇'}</button>`}
+    <div class="star-pill" id="starPill"><span class="s-ico">⭐</span><span id="starNum">${state.stars}</span></div>
+  </div>`;
+}
+function updateStarPill(){ const n=$('#starNum'); if(n) n.textContent=state.stars; const p=$('#starPill'); if(p){ p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } }
+
+function renderHome(){
+  const learner=activeProfile(), sg=stageGames(), st=stageInfo(state.stage);
+  const shown=MODULES.filter(m=>sg[m.id]&&sg[m.id].length);
+  const cards = shown.map((m,i)=>`
+    <div class="mcard" style="background:linear-gradient(135deg,${m.grad[0]},${m.grad[1]});animation-delay:${i*0.06}s" data-act="module" data-id="${m.id}">
+      <div class="deco"></div><div class="deco2"></div>
+      <div class="badge">${m.icon}</div><h3>${m.name}</h3><p>${m.desc}<br><b>${sg[m.id].length} 个小游戏</b></p>
+    </div>`).join('');
+  const stageBtns = STAGES.map(s=>`<button data-act="stage" data-v="${s.id}" style="flex:1;min-width:76px;border:none;border-radius:14px;padding:9px 6px;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;background:${state.stage===s.id?'linear-gradient(135deg,#FFD23F,#FF9F43)':'#F2F8FD'};color:${state.stage===s.id?'#7A4A00':'#4A6076'};box-shadow:0 3px 0 ${state.stage===s.id?'#E08A00':'#D6E6F2'};">${s.icon} ${s.name}</button>`).join('');
+  app.innerHTML = topbar(null) + `
+    <div data-act="profiles" style="margin:8px 16px 0;background:#fff;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 14px rgba(46,120,180,.12);cursor:pointer;">
+      <span style="font-size:27px">🧒</span><div style="flex:1"><b style="font-size:17px">${escapeHtml(learner.name)}</b><div style="font-size:12.5px;color:#7A8B9C;font-weight:700;margin-top:2px">当前学习人 · 点击切换或修改名字</div></div><span style="color:#9AB0C2;font-size:22px;font-weight:900">›</span>
+    </div>
+    <div style="margin:10px 16px 0;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 5px 14px rgba(46,120,180,.12);">
+      <div style="font-size:13px;font-weight:900;color:#7A8B9C;margin-bottom:8px">选择学习阶段 · ${st.icon} ${st.name}（${st.sub}）</div>
+      <div style="display:flex;gap:6px">${stageBtns}</div>
+      <div style="font-size:12px;color:#8A99A8;margin-top:8px;font-weight:700;line-height:1.5">${st.desc}</div>
+    </div>
+    <div data-act="account" style="margin:8px 16px 0;background:${state.cloud&&state.cloud.access_token?'linear-gradient(135deg,#E7F8F1,#D8F3E7)':'#fff'};border-radius:16px;padding:11px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(46,120,180,.10);cursor:pointer;">
+      <span style="font-size:20px">☁️</span><div style="flex:1;font-size:13.5px;font-weight:900;color:${state.cloud&&state.cloud.access_token?'#16803D':'#5A6B7D'}">${state.cloud&&state.cloud.access_token?('已登录 '+escapeHtml(state.cloud.user&&state.cloud.user.email||'')+' · 点此管理同步'):'未登录 · 点此登录，手机和网页记录同步'}</div><span style="color:#9AB0C2;font-size:20px;font-weight:900">›</span>
+    </div>
+    <div class="hero">
+      <div>
+        <h1>嘻哈游学乐园</h1>
+        <p>数学 · 英语 · 识字 · 拼音 · 逻辑<br>边玩边学，轻松上小学！</p>
+      </div>
+      <div class="owl">🦉</div>
+    </div>
+    <div class="section-title">🎯 选择游戏类别</div>
+    <div class="grid">
+      ${cards}
+      <div class="mcard wide" style="background:linear-gradient(135deg,#FF8A5C,#E84A3A);animation-delay:.30s" data-act="poem">
+        <div class="deco"></div><div class="deco2"></div>
+        <div class="badge">📜</div>
+        <div class="txt"><h3>古诗乐园</h3><p>必背古诗 · 听读朗读 · 补句闯关 · 打卡</p></div>
+      </div>
+      <div class="mcard wide" style="background:linear-gradient(135deg,#FF6B9D,#F0447C);animation-delay:.36s" data-act="play" data-m="mixed" data-g="mixed">
+        <div class="deco"></div><div class="deco2"></div>
+        <div class="badge">🏆</div>
+        <div class="txt"><h3>综合闯关</h3><p>随机抽取全部题型，挑战小达人</p></div>
+      </div>
+      <div class="mcard wide" style="background:linear-gradient(135deg,#35B7A5,#168C8C);animation-delay:.40s" data-act="study">
+        <div class="deco"></div><div class="deco2"></div>
+        <div class="badge">📊</div>
+        <div class="txt"><h3>学习回顾</h3><p>错题本 · 学习日历 · 古诗复习</p></div>
+      </div>
+      <div class="mcard wide" style="background:linear-gradient(135deg,#8E7BFF,#6A4FE0);animation-delay:.44s" data-act="ai">
+        <div class="deco"></div><div class="deco2"></div>
+        <div class="badge">🤖</div>
+        <div class="txt"><h3>AI 古诗小老师</h3><p>陪你背诗、讲古诗、趣味问答（可选联网）</p></div>
+      </div>
+      <div class="mcard wide" style="background:linear-gradient(135deg,#22C99A,#12A87C);animation-delay:.48s" data-act="map">
+        <div class="deco"></div><div class="deco2"></div>
+        <div class="badge">📚</div>
+        <div class="txt"><h3>知识点地图</h3><p>查看幼小衔接知识点覆盖清单</p></div>
+      </div>
+    </div>
+    <div class="note">📦 <b>题库说明：</b>全部题目内置在本文件中、离线生成，不联网、不调用外部接口；英语与古诗朗读使用设备自带语音引擎。<b>AI 小老师</b>为可选联网功能，需在页面内自行配置 API Key，密钥只保存在本机。</div>`;
+}
+
+function renderModule(id){
+  const m = MODULES.find(x=>x.id===id);
+  if(!m){ go('#/home'); return; }
+  const list=stageGames()[m.id]||[];
+  if(!list.length){ go('#/home'); return; }
+  const items = list.map((gid,i)=>`
+    <div class="gitem" style="animation-delay:${i*0.04}s" data-act="play" data-m="${m.id}" data-g="${gid}">
+      <div class="gi" style="background:${m.grad[0]}22">${GAMES[gid].icon}</div>
+      <div><h4>${GAMES[gid].name}</h4><p>${GAMES[gid].desc}</p></div>
+      <div class="arrow">›</div>
+    </div>`).join('');
+  app.innerHTML = topbar('#/home') + `
+    <div class="module-hero" style="background:linear-gradient(135deg,${m.grad[0]},${m.grad[1]})">
+      <div class="mh-ico">${m.icon}</div>
+      <div><h2>${m.name}</h2><p>${m.desc} · ${stageInfo(state.stage).name}共 ${list.length} 个小游戏</p></div>
+    </div>
+    <div class="gamelist">${items}</div>`;
+}
+
+function renderMap(){
+  const domains = DOMAINS.map((d,di)=>`
+    <div class="domain" style="animation-delay:${di*0.06}s">
+      <div class="domain-head" style="background:linear-gradient(90deg,${d.color},${d.color}D9)">${d.icon} ${d.title}</div>
+      ${d.items.map(it=>`
+        <div class="krow">
+          <div class="kcheck">✓</div>
+          <div class="kbody"><div class="kname">${it.name}</div><div class="kdesc">${it.desc}</div></div>
+          <div class="kgames">${it.games.length} 个游戏</div>
+        </div>`).join('')}
+    </div>`).join('');
+  app.innerHTML = topbar('#/home') + `
+    <div class="map-head"><h2>📚 知识点地图</h2><p>幼小衔接五大领域覆盖清单 · 家长可对照查看</p></div>
+    ${domains}
+    <div class="note">✅ 以上知识点均已内置对应小游戏，孩子可在「数学乐园 / 英语王国 / 汉字识字 / 拼音天地 / 逻辑思维」中逐个练习。</div>`;
+}
+
+/* ---------- 答题会话 ---------- */
+function startSession(m,g){
+  const count = (g==='mixed') ? 10 : (state.stage==='seed'?6:(state.stage==='middle'?7:8));
+  const qs = buildQuestions(g,count);
+  state.session = { m, g, title:(g==='mixed'?'综合闯关':(GAMES[g]?GAMES[g].name:g)), questions:qs, idx:0, firstTry:new Set(), answeredSet:new Set(), correctCount:0, masteredCount:0, locked:false, memPhase:'show', memIdx:-1 };
+}
+function renderPlay(m,g){
+  if(!state.session || state.session.m!==m || state.session.g!==g){ startSession(m,g); }
+  renderQuiz();
+}
+function renderQuiz(){
+  const s=state.session; if(!s) return;
+  const q=s.questions[s.idx];
+  const total=s.questions.length;
+  const pct=Math.round((s.idx/total)*100);
+  const longOpts = q.long || q.options.some(o=>String(o).length>8);
+  app.innerHTML = topbar(s.review?'#/wrong':(s.m==='poem'?'#/poem':(s.m==='mixed'?'#/home':'#/module/'+s.m))) + `
+    <div class="quiz-head">
+      <div class="quiz-top">
+        <div class="qtitle">${s.title}</div>
+        <div style="font-weight:900;color:var(--ink2);font-size:15px;flex:0 0 auto;">${s.idx+1}/${total}</div>
+      </div>
+      <div class="progress"><i style="width:${pct}%"></i></div>
+    </div>
+    <div class="qcard">
+      <span class="qtag">${s.review?'错题复习 · 连续答对2次即掌握':'第 '+(s.idx+1)+' 题'}</span>
+      <div class="stem">${q.stem}</div>
+      ${q.big?`<div class="stem-emoji">${q.big}</div>`:''}
+      ${q.say?`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="speak-btn" style="margin-top:10px" data-act="speak">🔊 听单词</button><button class="speak-btn" style="margin-top:10px" data-act="readStem">🔊 读题目</button></div>`:`<div><button class="speak-btn" style="margin-top:10px" data-act="readStem">🔊 读题目</button></div>`}
+    </div>
+    <div class="opts ${longOpts?'col1':''}" id="opts">
+      ${q.options.map((o,i)=>`<button class="opt" data-act="answer" data-i="${i}">${o}</button>`).join('')}
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="mascot-row"><span class="mascot" id="mascot">🦉</span><span class="cheer-bubble" id="cheer">加油哦！</span></div>`;
+  if(q.mem){
+    if(s.memIdx!==s.idx){ s.memIdx=s.idx; s.memPhase='show'; }
+    if(s.memPhase==='show'){
+      const card=$('.qcard');
+      card.innerHTML = `<span class="qtag">记忆小达人</span><div class="mem-show">${q.seq.join('')}</div><div class="mem-hint">👀 仔细看，记住顺序，马上要提问啦…</div>`;
+      const opts=$('#opts'); if(opts) opts.style.visibility='hidden';
+      clearTimeout(state.memTimer);
+      state.memTimer=setTimeout(()=>{ if(state.session!==s) return; s.memPhase='ask'; renderQuiz(); },2300);
+      return;
+    } else {
+      const opts=$('#opts'); if(opts) opts.style.visibility='visible';
+    }
+  }
+  if(q.autoSpeak){ setTimeout(()=>{ if(state.session===s) speak(q.say,q.lang||'en-US'); },350); }
+  else if(isYoung()){ setTimeout(()=>{ if(state.session===s) autoRead(); },450); }
+}
+function answer(i){
+  const s=state.session; if(!s || s.locked) return;
+  const q=s.questions[s.idx];
+  const btns=[...document.querySelectorAll('.opt')];
+  const fb=$('#feedback'), mascot=$('#mascot'), cheer=$('#cheer');
+  const firstAttempt=!s.answeredSet.has(s.idx);
+  if(firstAttempt) s.answeredSet.add(s.idx);
+  if(i===q.answer){
+    s.locked=true;
+    noteAnswer(true,firstAttempt,q.gid||s.g);
+    btns[i].classList.add('correct');
+    btns.forEach(b=>b.disabled=true);
+    sfx.correct();
+    if(!s.firstTry.has(s.idx)){
+      s.firstTry.add(s.idx); s.correctCount++;
+      if(s.review){ markReviewCorrect(q.reviewId,s); }
+      else { state.stars++; save(); noteStar(1); updateStarPill(); sfx.star(); }
+    }
+    fb.className='feedback good'; fb.textContent='🎉 '+pick(PRAISE);
+    if(mascot) mascot.textContent='🦉'; if(cheer) cheer.textContent=pick(PRAISE);
+    if(s.m!=='english') speak(pick(PRAISE),'zh-CN');
+    setTimeout(()=>{ if(state.session!==s) return; s.idx++; if(s.idx>=s.questions.length){ finishQuiz(); } else { renderQuiz(); } },1050);
+  } else {
+    noteAnswer(false,firstAttempt,q.gid||s.g);
+    if(s.review) markReviewWrong(q.reviewId); else addWrong(q,s,i);
+    btns[i].classList.add('wrong');
+    setTimeout(()=>btns[i].classList.remove('wrong'),450);
+    sfx.wrong();
+    fb.className='feedback bad'; fb.textContent='💪 '+pick(ENCOURAGE);
+    if(mascot) mascot.textContent='🤔'; if(cheer) cheer.textContent=pick(ENCOURAGE);
+  }
+}
+function finishQuiz(){
+  const s=state.session;
+  const gained=s.firstTry.size;
+  state.played[s.g]=(state.played[s.g]||0)+1; save(); noteGame();
+  sfx.win(); confetti(34);
+  if(s.review){
+    app.innerHTML = topbar('#/study') + `
+      <div class="result">
+        <div class="bigstar">📚</div>
+        <div class="result-title">复习完成！</div>
+        <div class="result-sub">本轮答对 <b style="color:#16A34A">${gained}</b> / ${s.questions.length} 题<br>新掌握 ${s.masteredCount} 道错题</div>
+        <div class="result-stars">连续答对 2 次的错题会标记为已掌握</div>
+        <button class="btn btn-primary" data-act="goto" data-hash="#/wrong">📖 查看错题本</button>
+        <button class="btn btn-secondary" data-act="goto" data-hash="#/study">📊 返回学习回顾</button>
+      </div>`;
+    return;
+  }
+  const title = gained>=s.questions.length ? '完美通关！' : '恭喜通关！';
+  app.innerHTML = topbar('#/home') + `
+    <div class="result">
+      <div class="bigstar">🏆</div>
+      <div class="result-title">${title}</div>
+      <div class="result-sub">本局答对 <b style="color:#16A34A">${gained}</b> / ${s.questions.length} 题<br>继续加油，你是最棒的！</div>
+      <div class="result-stars">⭐ 本局获得 ${gained} 颗星 · 累计 ${state.stars} 颗</div>
+      <button class="btn btn-primary" data-act="replay">🔁 再玩一次</button>
+      <button class="btn btn-secondary" data-act="goto" data-hash="#/home">🏠 返回首页</button>
+    </div>`;
+}
+function speakCurrent(){ const s=state.session; if(!s) return; const q=s.questions[s.idx]; if(q&&q.say) speak(q.say,q.lang||'en-US'); }
+function readStem(){ const s=state.session; if(!s) return; const q=s.questions[s.idx]; if(!q) return;
+  if(q.say && q.lang && /^[a-zA-Z]/.test(q.say)){ speak(q.say,q.lang); return; }
+  const opts=(q.options||[]).join('，'); speak(q.stem+'。'+(opts?'选项：'+opts:'')+'。','zh-CN'); }
+function autoRead(){ if(isYoung()){ const s=state.session; if(!s) return; const q=s.questions[s.idx]; if(!q||q.mem) return; const opts=(q.options||[]).join('，'); speak(q.stem+'。'+(opts?'选项：'+opts:'')+'。','zh-CN'); } }
+
+/* ================= 错题本 / 学习日历 / 薄弱点复习 ================= */
+function wrongId(q,gid){ const str=(gid||'')+'|'+q.stem+'|'+(q.options||[]).join('|'); let h=0; for(let i=0;i<str.length;i++){h=((h<<5)-h+str.charCodeAt(i))|0;} return 'q'+Math.abs(h); }
+function addWrong(q,s,i){
+  const p=activeProfile(), id=wrongId(q,q.gid||s.g); let w=p.wrong.find(x=>x.id===id);
+  if(!w){ w={id,gid:q.gid||s.g,title:GAMES[q.gid||s.g]?GAMES[q.gid||s.g].name:s.title,stem:q.stem,big:q.big||'',options:q.options.slice(),answer:q.answer,say:q.say||'',lang:q.lang||'',long:!!q.long,mem:q.mem||false,seq:q.seq||null,k:q.k||0,wrongCount:0,correctStreak:0,mastered:false}; p.wrong.unshift(w); }
+  w.wrongCount++; w.lastWrong=q.options[i]; w.updatedAt=Date.now(); w.mastered=false; w.correctStreak=0;
+  p.wrong=p.wrong.slice(0,120); persistProfiles();
+}
+function markReviewCorrect(id,s){ const w=activeProfile().wrong.find(x=>x.id===id); if(!w)return; w.correctStreak=(w.correctStreak||0)+1; if(w.correctStreak>=2&&!w.mastered){w.mastered=true;s.masteredCount++;} persistProfiles(); }
+function markReviewWrong(id){ const w=activeProfile().wrong.find(x=>x.id===id); if(!w)return; w.correctStreak=0; w.wrongCount++; w.updatedAt=Date.now(); persistProfiles(); }
+function startReview(){
+  const qs=activeProfile().wrong.filter(w=>!w.mastered).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,10).map(w=>Object.assign({},w,{reviewId:w.id}));
+  if(!qs.length){ toast('太棒了，目前没有待复习错题！'); go('#/wrong'); return; }
+  state.session={m:'review',g:'review',title:'错题复习',questions:qs,idx:0,firstTry:new Set(),answeredSet:new Set(),correctCount:0,masteredCount:0,locked:false,memPhase:'show',memIdx:-1,review:true};
+  renderQuiz();
+}
+function renderReviewSession(){ if(!state.session||!state.session.review) startReview(); else renderQuiz(); }
+function formatDuration(sec){ sec=sec||0; if(sec<60)return sec?'<1分钟':'0分钟'; const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60); return h?h+'小时'+m+'分钟':m+'分钟'; }
+function moduleForGame(gid){ const m=MODULES.find(x=>x.games.includes(gid)); if(m)return m.id; if(gid==='poemFill'||gid==='poemAuthor')return 'poem'; return 'mixed'; }
+function aggregateSkills(keys){
+  const p=activeProfile(), out={};
+  function add(src){ Object.keys(src||{}).forEach(g=>{ const v=src[g]; out[g]=out[g]||{answered:0,correct:0,wrong:0}; out[g].answered+=v.answered||0; out[g].correct+=v.correct||0; out[g].wrong+=v.wrong||0; }); }
+  if(keys) keys.forEach(k=>add(p.days[k]&&p.days[k].skills)); else add(p.skills);
+  return out;
+}
+function weaknessHtml(keys){
+  const stats=aggregateSkills(keys);
+  const list=Object.keys(stats).map(g=>{const v=stats[g];return {gid:g,name:GAMES[g]?GAMES[g].name:g,answered:v.answered,correct:v.correct,wrong:v.wrong,acc:v.answered?Math.round(v.correct/v.answered*100):100};})
+    .filter(x=>x.answered>=2||x.wrong>0).sort((a,b)=>a.acc-b.acc||b.wrong-a.wrong).slice(0,3);
+  if(!list.length)return '<div class="note" style="margin:10px 0 0">还没有足够数据。再完成几局游戏，就能分析薄弱点啦！</div>';
+  return list.map(x=>`<div class="gitem" style="margin-top:10px;align-items:flex-start">
+    <div class="gi" style="background:${x.acc<70?'#FFF0F0':'#FFF7E0'}">${x.acc<70?'💪':'📌'}</div>
+    <div style="flex:1"><h4>${escapeHtml(x.name)}</h4><p>首次答题 ${x.answered} 题 · 正确率 ${x.acc}% · 错 ${x.wrong} 次</p></div>
+    <button class="speak-btn" style="margin:0;flex:0 0 auto;padding:9px 12px;font-size:13px" data-act="play" data-m="${moduleForGame(x.gid)}" data-g="${x.gid}">加强练</button>
+  </div>`).join('');
+}
+function renderStudy(){
+  const p=activeProfile(),d=todayLog(false),wrong=p.wrong.filter(w=>!w.mastered).length,due=POEMS.filter(x=>p.poems[x.id]&&p.poems[x.id].nextReview<=dateKey()).length;
+  const acc=d.answered?Math.round(d.correct/d.answered*100):0;
+  app.innerHTML=topbar('#/home')+`
+    <div class="module-hero" style="background:linear-gradient(135deg,#35B7A5,#168C8C)"><div class="mh-ico">📊</div><div><h2>${escapeHtml(p.name)}的学习回顾</h2><p>记录只保存在本机 · 可切换学习人</p></div></div>
+    <div class="qcard" style="margin-top:0">
+      <div style="font-size:15px;color:#7A8B9C;font-weight:800">今日学习时长</div>
+      <div id="todayTime" style="font-size:36px;font-weight:900;color:#168C8C;margin:6px 0 14px">${formatDuration(d.seconds)}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <div><div style="font-size:24px;font-weight:900">${d.answered}</div><div style="font-size:12px;color:#7A8B9C">答题数</div></div>
+        <div><div style="font-size:24px;font-weight:900">${d.answered?acc+'%':'—'}</div><div style="font-size:12px;color:#7A8B9C">正确率</div></div>
+        <div><div style="font-size:24px;font-weight:900">${d.stars}</div><div style="font-size:12px;color:#7A8B9C">今日星星</div></div>
+      </div>
+    </div>
+    <div class="gamelist" style="margin-top:14px">
+      <div class="gitem" data-act="wrong"><div class="gi" style="background:#FFF0F0">📖</div><div><h4>错题本</h4><p>${wrong} 道待复习 · 连续答对2次即掌握</p></div><div class="arrow">›</div></div>
+      <div class="gitem" data-act="calendar"><div class="gi" style="background:#EAF4FF">📅</div><div><h4>学习日历</h4><p>本周 / 本月时长、答题和薄弱点</p></div><div class="arrow">›</div></div>
+      <div class="gitem" data-act="poemReview"><div class="gi" style="background:#FDECEA">📜</div><div><h4>古诗复习</h4><p>${due} 首待复习 · 按1/3/7天巩固</p></div><div class="arrow">›</div></div>
+    </div>
+    <div class="map-head" style="margin-top:18px"><h2 style="font-size:22px">💪 薄弱点加强复习</h2><p>根据首次答题正确率和错误次数分析</p></div>
+    <div style="padding:0 16px">${weaknessHtml(null)}</div>`;
+}
+function renderWrong(){
+  const p=activeProfile(),items=p.wrong.filter(w=>!w.mastered).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)),mastered=p.wrong.filter(w=>w.mastered).length;
+  const html=items.map(w=>`<div class="qcard" style="text-align:left;margin-top:12px;padding:18px">
+    <div style="font-size:13px;color:#E0553F;font-weight:900">${escapeHtml(w.title)} · 错 ${w.wrongCount} 次</div>
+    <div style="font-size:18px;font-weight:900;line-height:1.6;margin:7px 0">${w.stem}</div>
+    ${w.big?`<div style="font-size:34px;letter-spacing:5px">${w.big}</div>`:''}
+    <div style="font-size:14.5px;color:#16803D;font-weight:800">正确答案：${escapeHtml(w.options[w.answer])}</div>
+    <div style="font-size:12.5px;color:#8A99A8;margin-top:4px">复习连续答对：${w.correctStreak||0}/2</div>
+  </div>`).join('');
+  app.innerHTML=topbar('#/study')+`
+    <div class="map-head"><h2>📖 错题本</h2><p>${items.length} 道待复习 · 已掌握 ${mastered} 道</p></div>
+    ${items.length?`<div style="padding:0 16px"><button class="btn btn-primary" data-act="startReview">💪 开始错题复习</button></div>`:'<div class="result"><div class="bigstar" style="font-size:64px">🎉</div><div class="result-title" style="font-size:25px">错题都掌握啦！</div><div class="result-sub">去玩几局游戏，新的错题会自动收录到这里。</div></div>'}
+    <div style="padding-bottom:16px">${html}</div>`;
+}
+state.calendarMode=state.calendarMode||'week';
+function renderCalendar(){
+  const p=activeProfile(),mode=state.calendarMode,today=dateKey(),keys=[];
+  let k=mode==='week'?addDays(today,-6):today.slice(0,8)+'01';
+  while(k<=today){keys.push(k);k=addDays(k,1);}
+  const sum={answered:0,correct:0,wrong:0,stars:0,seconds:0,games:0,poemReviews:0};
+  keys.forEach(key=>{const d=p.days[key];if(!d)return;Object.keys(sum).forEach(x=>sum[x]+=d[x]||0);});
+  const max=Math.max(1,...keys.map(k=>(p.days[k]&&p.days[k].answered)||0));
+  const rows=keys.map(k=>{const d=p.days[k]||{},n=d.answered||0;return `<div style="display:flex;align-items:center;gap:8px;margin:9px 0"><span style="width:52px;font-size:12px;color:#7A8B9C;font-weight:800">${k.slice(5)}</span><div style="flex:1;height:13px;background:#E8F1F7;border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(n/max*100)}%;background:linear-gradient(90deg,#54D8C5,#168C8C);border-radius:99px"></i></div><span style="width:34px;text-align:right;font-size:12px;font-weight:900">${n}题</span></div>`;}).join('');
+  app.innerHTML=topbar('#/study')+`
+    <div class="map-head"><h2>📅 学习日历</h2><p>学习时长按 App 前台使用时间统计</p></div>
+    <div style="display:flex;gap:10px;padding:12px 16px">
+      <button class="btn ${mode==='week'?'btn-primary':'btn-secondary'}" style="margin:0;flex:1;font-size:17px;padding:12px" data-act="calendarMode" data-v="week">近7天</button>
+      <button class="btn ${mode==='month'?'btn-primary':'btn-secondary'}" style="margin:0;flex:1;font-size:17px;padding:12px" data-act="calendarMode" data-v="month">本月</button>
+    </div>
+    <div class="qcard" style="margin-top:0;text-align:left">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center">
+        <div><div style="font-size:25px;font-weight:900;color:#168C8C">${formatDuration(sum.seconds)}</div><div style="font-size:12px;color:#7A8B9C">学习时长</div></div>
+        <div><div style="font-size:25px;font-weight:900">${sum.answered}</div><div style="font-size:12px;color:#7A8B9C">答题数</div></div>
+        <div><div style="font-size:25px;font-weight:900">${sum.answered?Math.round(sum.correct/sum.answered*100)+'%':'—'}</div><div style="font-size:12px;color:#7A8B9C">首次正确率</div></div>
+        <div><div style="font-size:25px;font-weight:900;color:#E08A00">${sum.stars}⭐</div><div style="font-size:12px;color:#7A8B9C">获得星星</div></div>
+      </div>
+      <div style="font-size:13px;color:#7A8B9C;font-weight:700;margin-top:14px">完成 ${sum.games} 局 · 古诗复习 ${sum.poemReviews} 次 · 错误 ${sum.wrong} 次</div>
+    </div>
+    <div class="qcard"><div style="font-weight:900;font-size:17px;margin-bottom:10px;text-align:left">每日答题量</div>${rows}</div>
+    <div class="map-head"><h2 style="font-size:22px">💪 这段时间的薄弱点</h2><p>点“加强练”可直接进入对应专项</p></div>
+    <div style="padding:0 16px 16px">${weaknessHtml(keys)}</div>`;
+}
+function renderPoemReview(){
+  const p=activeProfile(),today=dateKey(),learned=POEMS.filter(x=>p.poems[x.id]);
+  const due=learned.filter(x=>p.poems[x.id].nextReview<=today),later=learned.filter(x=>p.poems[x.id].nextReview>today);
+  function row(x,isDue){const r=p.poems[x.id];return `<div class="gitem"><div class="gi" style="background:#FDECEA">${x.e}</div><div style="flex:1"><h4>${x.t}</h4><p>${isDue?'今天该复习啦':'下次复习 '+r.nextReview} · 已复习${r.reviewCount||0}次</p></div>${isDue?`<button class="speak-btn" style="margin:0;padding:9px 13px;font-size:13px" data-act="reviewPoem" data-id="${x.id}">复习完成</button>`:''}<button class="icon-btn" style="width:38px;height:38px;font-size:18px" data-act="poemDetail" data-id="${x.id}">›</button></div>`;}
+  app.innerHTML=topbar('#/study')+`
+    <div class="map-head"><h2>📜 古诗复习</h2><p>按 1天、3天、7天循环巩固，之后每7天复习</p></div>
+    <div class="section-title">⏰ 今日待复习（${due.length}）</div>
+    <div class="gamelist">${due.length?due.map(x=>row(x,true)).join(''):'<div class="note" style="margin:0">今天没有待复习古诗。去古诗乐园学习并打卡一首吧！</div>'}</div>
+    <div class="section-title" style="margin-top:20px">✅ 已背会（${later.length}）</div>
+    <div class="gamelist">${later.map(x=>row(x,false)).join('')}</div>
+    <div style="padding:0 16px"><button class="btn btn-secondary" data-act="poem">📚 去古诗乐园</button></div>`;
+}
+function reviewPoem(id){
+  const p=activeProfile(),r=p.poems[id];if(!r)return;
+  r.reviewCount=(r.reviewCount||0)+1;r.lastReview=dateKey();const days=r.reviewCount===1?1:(r.reviewCount===2?3:7);r.nextReview=addDays(dateKey(),days);
+  save();notePoemReview();sfx.correct();confetti(12);toast('复习完成，下次 '+r.nextReview);renderPoemReview();
+}
+function renderProfiles(){
+  const p=activeProfile();
+  const list=profileBook.list.map(x=>`<div class="gitem"><div class="gi" style="background:${x.id===p.id?'#E8FBF0':'#EEF6FD'}">${x.id===p.id?'🌟':'🧒'}</div><div style="flex:1"><h4>${escapeHtml(x.name)}</h4><p>${x.id===p.id?'当前学习人':'星星 '+(x.stars||0)+' 颗'}</p></div>${x.id===p.id?'<span style="color:#16A34A;font-weight:900;font-size:13px">使用中</span>':`<button class="speak-btn" style="margin:0;padding:9px 14px;font-size:13px" data-act="switchProfile" data-id="${x.id}">切换</button>`}</div>`).join('');
+  app.innerHTML=topbar('#/home')+`
+    <div class="map-head"><h2>🧒 学习人管理</h2><p>每个学习人有独立星星、错题和学习记录</p></div>
+    <div class="qcard" style="text-align:left"><div style="font-weight:900;margin-bottom:8px">当前学习人名字</div><input id="profileName" maxlength="12" value="${escapeHtml(p.name)}" style="width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;font-size:18px;font-family:inherit;box-sizing:border-box"><button class="btn btn-primary" data-act="saveProfileName">保存名字</button></div>
+    <div class="qcard" style="text-align:left"><div style="font-weight:900;margin-bottom:8px">添加学习人</div><input id="newProfileName" maxlength="12" placeholder="输入孩子或朋友的名字" style="width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;font-size:17px;font-family:inherit;box-sizing:border-box"><button class="btn btn-secondary" data-act="addProfile">＋ 添加并切换</button></div>
+    <div class="gamelist">${list}</div>
+    <div class="note">这是本机学习人管理，不是联网账号。朋友在自己的手机安装同一个 APK 后，也可以设置自己的名字，数据互不影响。</div>
+    <div class="qcard" style="text-align:left;margin-top:14px"><div style="font-weight:900;margin-bottom:8px">🔄 应用在线升级（OTA）</div>
+      <div class="note" style="margin:0 0 10px">当前版本 v${window.__APP_VER__||'1.6'}。点下面按钮联网检查新版本，下载后重启即生效，以后升级不用重新装 APK。</div>
+      <button class="btn btn-primary" data-act="otaCheck">检查更新</button>
+    </div>
+    <div class="qcard" style="text-align:left;margin-top:14px"><div style="font-weight:900;margin-bottom:8px">📥 在线题库更新</div>
+      <input id="bankUrl" maxlength="300" value="${escapeHtml((store.get('bankCfg',{})||{}).url||'')}" placeholder="粘贴题库 JSON 地址（https://…）" style="width:100%;padding:13px;border:2px solid var(--line);border-radius:14px;font-size:14px;font-family:inherit;box-sizing:border-box">
+      <button class="btn btn-primary" data-act="bankUpdate">保存并检查更新</button>
+      <div class="note" style="margin:10px 0 0">${escapeHtml((store.get('bankCfg',{})||{}).status||'尚未更新。题库 JSON 支持 chars 字表、vocab 词汇、poems 古诗，更新后离线也能用。')}</div>
+    </div>`;
+}
+function saveProfileName(){ const v=($('#profileName')&&$('#profileName').value||'').trim();if(!v){toast('名字不能为空');return;}activeProfile().name=v.slice(0,12);save();toast('名字已保存');renderProfiles(); }
+function addLearnerProfile(){ const v=($('#newProfileName')&&$('#newProfileName').value||'').trim();if(!v){toast('先输入名字哦');return;}save();const p=newProfile(v.slice(0,12));profileBook.list.push(p);profileBook.activeId=p.id;persistProfiles();loadActiveProfile();toast('已添加并切换');renderProfiles(); }
+function switchLearnerProfile(id){ if(!profileBook.list.some(x=>x.id===id))return;save();profileBook.activeId=id;persistProfiles();loadActiveProfile();toast('已切换学习人');renderProfiles(); }
+setInterval(()=>{ if(document.visibilityState==='visible'){const d=todayLog(true);d.seconds=(d.seconds||0)+15;persistProfiles();const el=$('#todayTime');if(el)el.textContent=formatDuration(d.seconds);} },15000);
+
+/* ---------- 事件委托 ---------- */
+function onAppClick(e){
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  const act=el.dataset.act, d=el.dataset;
+  if(act!=='answer') sfx.click();
+  switch(act){
+    case 'goto': go(d.hash); break;
+    case 'stage': setStage(d.v); break;
+    case 'bankUpdate': updateBank(); break;
+    case 'otaCheck': checkOTA(true); break;
+    case 'account': go('#/account'); break;
+    case 'accSignup': cloudSignup(); break;
+    case 'accLogin': cloudLogin(); break;
+    case 'accLogout': cloudLogout(); break;
+    case 'accPull': cloudPullNow(); break;
+    case 'accPush': cloudPushNow(); break;
+    case 'readStem': readStem(); break;
+    case 'toggleSound': state.sound=!state.sound; save(); if(!state.sound) stopSpeak(); router(); break;
+    case 'module': go('#/module/'+d.id); break;
+    case 'play': go('#/play/'+d.m+'/'+d.g); break;
+    case 'map': go('#/map'); break;
+    case 'study': go('#/study'); break;
+    case 'wrong': go('#/wrong'); break;
+    case 'calendar': go('#/calendar'); break;
+    case 'poemReview': go('#/poemReview'); break;
+    case 'profiles': go('#/profiles'); break;
+    case 'startReview': go('#/reviewPlay'); break;
+    case 'saveProfileName': saveProfileName(); break;
+    case 'addProfile': addLearnerProfile(); break;
+    case 'switchProfile': switchLearnerProfile(d.id); break;
+    case 'calendarMode': state.calendarMode=d.v; renderCalendar(); break;
+    case 'reviewPoem': reviewPoem(d.id); break;
+    case 'poem': go('#/poem'); break;
+    case 'poemDetail': go('#/poem/'+d.id); break;
+    case 'ai': go('#/ai'); break;
+    case 'answer': answer(+d.i); break;
+    case 'speak': speakCurrent(); break;
+    case 'replay': if(state.session){ startSession(state.session.m,state.session.g); renderQuiz(); } break;
+    case 'poemSpeak': speakPoem(d.id); break;
+    case 'poemLearn': markPoem(d.id); break;
+    case 'aiSend': sendAI(); break;
+    case 'aiToggleSet': toggleAISettings(); break;
+    case 'aiSave': saveAIConfig(); break;
+  }
+}
+app.addEventListener('click', e=>{ try{ onAppClick(e); }catch(err){ try{ console.error(err); }catch(_){} } });
+window.addEventListener('hashchange', router);
+
+/* ================= 古诗乐园（公版古诗 + 儿童化讲解） ================= */
+const POEMS = [
+ {id:'yonge',t:'咏鹅',a:'骆宾王',d:'唐',lv:'启蒙',th:'动物',e:'🦢',L:['鹅，鹅，鹅，','曲项向天歌。','白毛浮绿水，','红掌拨清波。'],tr:'大白鹅呀大白鹅，弯着脖子朝天叫。雪白的羽毛浮在绿水上，红红的脚掌拨动着清清的水波。',nt:'相传这是骆宾王七岁时写的诗，把白鹅游水的样子写得活灵活现。'},
+ {id:'jiangnan',t:'江南',a:'汉乐府',d:'汉',lv:'一年级',th:'山水',e:'🌿',L:['江南可采莲，','莲叶何田田。','鱼戏莲叶间。','鱼戏莲叶东，','鱼戏莲叶西，','鱼戏莲叶南，','鱼戏莲叶北。'],tr:'江南正是采莲的好时节，莲叶长得又圆又绿。小鱼在莲叶间快活地游来游去，一会儿东、一会儿西、一会儿南、一会儿北。',nt:'这首民歌用重复的方位词，写出鱼儿在荷叶间穿梭的快乐。'},
+ {id:'hua',t:'画',a:'王维',d:'唐',lv:'一年级',th:'谜语',e:'🖼️',L:['远看山有色，','近听水无声。','春去花还在，','人来鸟不惊。'],tr:'远远看去，山有美丽的颜色；走近一听，水却没有声音。春天过去了，花儿还开着；人走近了，鸟儿也不害怕。',nt:'这是一首谜语诗，谜底就是“画”。'},
+ {id:'minnong',t:'悯农（其二）',a:'李绅',d:'唐',lv:'一年级',th:'农事',e:'🌾',L:['锄禾日当午，','汗滴禾下土。','谁知盘中餐，','粒粒皆辛苦。'],tr:'农民伯伯在正午的太阳下锄草，汗水一滴滴掉进泥土里。谁知道碗里的饭，每一粒都是辛辛苦苦种出来的呢？',nt:'告诉我们要爱惜粮食，不浪费每一粒米。'},
+ {id:'gulangyue',t:'古朗月行（节选）',a:'李白',d:'唐',lv:'一年级',th:'月亮',e:'🌙',L:['小时不识月，','呼作白玉盘。','又疑瑶台镜，','飞在青云端。'],tr:'小时候不认识月亮，把它叫作白玉盘。又怀疑它是神仙的镜子，飞到了青青的云朵上面。',nt:'李白小时候把月亮想象成白玉盘和瑶台镜，充满童趣。'},
+ {id:'feng',t:'风',a:'李峤',d:'唐',lv:'一年级',th:'自然',e:'🌬️',L:['解落三秋叶，','能开二月花。','过江千尺浪，','入竹万竿斜。'],tr:'风能吹落秋天的树叶，能吹开春天的花朵。刮过江面掀起千尺大浪，吹进竹林让万竿竹子倾斜。',nt:'全诗没有一个“风”字，却处处写风。'},
+ {id:'chunxiao',t:'春晓',a:'孟浩然',d:'唐',lv:'一年级',th:'春天',e:'🌸',L:['春眠不觉晓，','处处闻啼鸟。','夜来风雨声，','花落知多少。'],tr:'春天睡得真香，不知不觉天就亮了，到处都能听到小鸟的叫声。昨夜传来风雨声，不知吹落了多少花儿。',nt:'诗人用醒来后的所见所闻，写出春天的清晨。'},
+ {id:'zengwanglun',t:'赠汪伦',a:'李白',d:'唐',lv:'一年级',th:'友情',e:'🛶',L:['李白乘舟将欲行，','忽闻岸上踏歌声。','桃花潭水深千尺，','不及汪伦送我情。'],tr:'李白坐上小船正要出发，忽然听到岸上传来踏地唱歌的声音。桃花潭的水即使深达千尺，也比不上汪伦送我的情谊深。',nt:'用潭水的深来比朋友情谊的深。'},
+ {id:'jingyesi',t:'静夜思',a:'李白',d:'唐',lv:'一年级',th:'思乡',e:'🌕',L:['床前明月光，','疑是地上霜。','举头望明月，','低头思故乡。'],tr:'床前洒着明亮的月光，好像地上结了一层白霜。抬起头望着天上的明月，低下头就想起了远方的家乡。',nt:'最有名的思乡诗，表达了对家乡的思念。'},
+ {id:'xunyinzhe',t:'寻隐者不遇',a:'贾岛',d:'唐',lv:'一年级',th:'山水',e:'🏔️',L:['松下问童子，','言师采药去。','只在此山中，','云深不知处。'],tr:'在松树下询问小徒弟，他说师父采药去了。只知道就在这座大山里，可山中云雾深深，不知道到底在哪里。',nt:'问答之间，写出深山的幽静和隐者的神秘。'},
+ {id:'chishang',t:'池上',a:'白居易',d:'唐',lv:'一年级',th:'童趣',e:'🪷',L:['小娃撑小艇，','偷采白莲回。','不解藏踪迹，','浮萍一道开。'],tr:'小娃娃撑着小船，偷偷采了白莲回来。他不懂得藏起踪迹，水面的浮萍被船分开，留下了一条长长的水路。',nt:'一个“偷”字写出孩子的天真可爱。'},
+ {id:'xiaochi',t:'小池',a:'杨万里',d:'宋',lv:'一年级',th:'夏天',e:'🐟',L:['泉眼无声惜细流，','树阴照水爱晴柔。','小荷才露尖尖角，','早有蜻蜓立上头。'],tr:'泉眼悄悄流出细细的泉水，树阴映在水面上，喜爱这晴朗柔和的风光。小荷叶刚露出尖尖的角，就有蜻蜓立在上面。',nt:'“小荷才露尖尖角，早有蜻蜓立上头”是千古名句。'},
+ {id:'huaji',t:'画鸡',a:'唐寅',d:'明',lv:'一年级',th:'动物',e:'🐔',L:['头上红冠不用裁，','满身雪白走将来。','平生不敢轻言语，','一叫千门万户开。'],tr:'头上红红的鸡冠不用裁剪，满身雪白的羽毛走过来。它平时不敢轻易叫一声，一旦啼叫，千家万户的门都打开了。',nt:'借公鸡报晓，赞美它的威武和准时。'},
+ {id:'meihua',t:'梅花',a:'王安石',d:'宋',lv:'二年级',th:'冬天',e:'🌺',L:['墙角数枝梅，','凌寒独自开。','遥知不是雪，','为有暗香来。'],tr:'墙角开着几枝梅花，冒着寒冷独自绽放。远远看去知道那不是雪，因为有淡淡的清香飘过来。',nt:'赞美梅花不怕严寒、坚强高洁。'},
+ {id:'dengguanquelou',t:'登鹳雀楼',a:'王之涣',d:'唐',lv:'二年级',th:'山水',e:'🏯',L:['白日依山尽，','黄河入海流。','欲穷千里目，','更上一层楼。'],tr:'太阳靠着群山慢慢落下，黄河奔腾着流向大海。想要看到更远的风景，就要再登上一层楼。',nt:'“更上一层楼”鼓励人不断进步。'},
+ {id:'wanglushan',t:'望庐山瀑布',a:'李白',d:'唐',lv:'二年级',th:'山水',e:'🌊',L:['日照香炉生紫烟，','遥看瀑布挂前川。','飞流直下三千尺，','疑是银河落九天。'],tr:'阳光照在香炉峰上，升起紫色的烟雾；远远望去，瀑布像一条白练挂在山前。飞腾的水流直泻而下，好像银河从九天落下来。',nt:'用夸张的比喻写出瀑布的雄伟。'},
+ {id:'jiangxue',t:'江雪',a:'柳宗元',d:'唐',lv:'二年级',th:'冬天',e:'⛄',L:['千山鸟飞绝，','万径人踪灭。','孤舟蓑笠翁，','独钓寒江雪。'],tr:'所有的山上都看不到飞鸟，所有的路上都没有行人。只有一只小船上，坐着披蓑衣戴斗笠的老翁，独自在寒冷的江雪中钓鱼。',nt:'画面安静又孤独，表现诗人的清高。'},
+ {id:'yesushansi',t:'夜宿山寺',a:'李白',d:'唐',lv:'二年级',th:'山水',e:'🏯',L:['危楼高百尺，','手可摘星辰。','不敢高声语，','恐惊天上人。'],tr:'山上的寺庙高楼真高啊，好像伸手就能摘到星星。不敢大声说话，怕惊动了天上的仙人。',nt:'用夸张手法写出楼的高耸。'},
+ {id:'chilege',t:'敕勒歌',a:'北朝民歌',d:'南北朝',lv:'二年级',th:'草原',e:'🐑',L:['敕勒川，阴山下。','天似穹庐，笼盖四野。','天苍苍，野茫茫，','风吹草低见牛羊。'],tr:'敕勒川在阴山脚下，天空像巨大的帐篷，笼罩着四面八方的原野。蓝天辽阔，草原无边，风儿吹过、草儿低下，露出成群的牛羊。',nt:'描绘了北方草原辽阔壮美的风光。'},
+ {id:'xiaoerchuidia',t:'小儿垂钓',a:'胡令能',d:'唐',lv:'二年级',th:'童趣',e:'🎣',L:['蓬头稚子学垂纶，','侧坐莓苔草映身。','路人借问遥招手，','怕得鱼惊不应人。'],tr:'一个头发蓬乱的小孩子在学钓鱼，侧着身子坐在长满青苔的草地上。路人向他问路，他远远地摆手不回答，怕惊动了水里的鱼。',nt:'写出小孩钓鱼时的专注和可爱。'},
+ {id:'yongliu',t:'咏柳',a:'贺知章',d:'唐',lv:'二年级',th:'春天',e:'🌳',L:['碧玉妆成一树高，','万条垂下绿丝绦。','不知细叶谁裁出，','二月春风似剪刀。'],tr:'高高的柳树像用碧玉装扮成的，千万条柳枝垂下来，像绿色的丝带。不知道这细细的柳叶是谁裁出来的，原来是二月的春风像剪刀一样。',nt:'把春风比作剪刀，想象奇妙。'},
+ {id:'jueju',t:'绝句',a:'杜甫',d:'唐',lv:'二年级',th:'春天',e:'🐦',L:['两个黄鹂鸣翠柳，','一行白鹭上青天。','窗含西岭千秋雪，','门泊东吴万里船。'],tr:'两只黄鹂在翠绿的柳树上鸣叫，一行白鹭飞上蓝蓝的天空。窗口像画框一样含着西岭千年不化的积雪，门口停着从东吴远道而来的船。',nt:'一句一景，色彩明丽，像四幅画。'},
+ {id:'cunju',t:'村居',a:'高鼎',d:'清',lv:'二年级',th:'童趣',e:'🪁',L:['草长莺飞二月天，','拂堤杨柳醉春烟。','儿童散学归来早，','忙趁东风放纸鸢。'],tr:'二月里青草生长、黄莺飞舞，杨柳轻拂着堤岸，仿佛陶醉在春天的烟雾里。孩子们放学回来得早，赶紧趁着东风放起了风筝。',nt:'描写春天乡村儿童放风筝的快乐。'},
+ {id:'suojian',t:'所见',a:'袁枚',d:'清',lv:'启蒙',th:'童趣',e:'🐂',L:['牧童骑黄牛，','歌声振林樾。','意欲捕鸣蝉，','忽然闭口立。'],tr:'小牧童骑在黄牛背上，嘹亮的歌声在树林里回荡。他忽然想捕捉树上鸣叫的知了，就立刻闭上嘴巴，静静地站着。',nt:'抓住牧童由动到静的瞬间，生动有趣。'},
+ {id:'shanxing',t:'山行',a:'杜牧',d:'唐',lv:'三年级',th:'秋天',e:'🍁',L:['远上寒山石径斜，','白云生处有人家。','停车坐爱枫林晚，','霜叶红于二月花。'],tr:'沿着弯弯曲曲的石头小路上山，在白云升起的地方住着人家。停下车来是因为喜爱傍晚的枫林，被秋霜打过的枫叶比二月的鲜花还要红。',nt:'“霜叶红于二月花”赞美秋天的枫叶。'},
+ {id:'zaofabaidicheng',t:'早发白帝城',a:'李白',d:'唐',lv:'三年级',th:'山水',e:'🛶',L:['朝辞白帝彩云间，','千里江陵一日还。','两岸猿声啼不住，','轻舟已过万重山。'],tr:'清晨告别彩云缭绕的白帝城，千里之外的江陵一天就能到达。两岸猿猴的叫声还没停，轻快的小船已经穿过了重重青山。',nt:'写出船行之快和诗人轻松愉快的心情。'},
+ {id:'shancunyonghuai',t:'山村咏怀',a:'邵雍',d:'宋',lv:'启蒙',th:'数字',e:'🏡',L:['一去二三里，','烟村四五家。','亭台六七座，','八九十枝花。'],tr:'走个两三里路，看到一个小山村，冒出四五户人家的炊烟。路边有六七座亭台，还开着八九十朵花。',nt:'诗人把一到十这些数字巧妙写进了诗里。'},
+ {id:'cao',t:'草',a:'白居易',d:'唐',lv:'启蒙',th:'自然',e:'🌱',L:['离离原上草，','一岁一枯荣。','野火烧不尽，','春风吹又生。'],tr:'原野上的草长得很茂盛，一年里枯萎了又长出来。野火烧也烧不完，春风一吹又长出来了。',nt:'写出小草顽强的生命力。'},
+ {id:'xiangsi',t:'相思',a:'王维',d:'唐',lv:'二年级',th:'友情',e:'🫘',L:['红豆生南国，','春来发几枝。','愿君多采撷，','此物最相思。'],tr:'红豆生长在南方的土地上，春天来了，它又长出了多少新枝？希望你多采一些，因为红豆最能寄托思念。',nt:'借红豆表达对朋友的思念。'},
+ {id:'jiangshangyuzhe',t:'江上渔者',a:'范仲淹',d:'宋',lv:'二年级',th:'劳动',e:'🐟',L:['江上往来人，','但爱鲈鱼美。','君看一叶舟，','出没风波里。'],tr:'江上来来往往的人，都只是喜爱鲈鱼味道鲜美。可是你看看那像一片树叶的小船，在风浪里时隐时现。',nt:'写出打鱼人的辛苦，提醒我们珍惜食物。'},
+ {id:'mifeng',t:'蜂',a:'罗隐',d:'唐',lv:'二年级',th:'劳动',e:'🐝',L:['不论平地与山尖，','无限风光尽被占。','采得百花成蜜后，','为谁辛苦为谁甜？'],tr:'不管是平地还是高高的山顶，美丽的风光都被蜜蜂占完了。它们采遍百花酿成蜂蜜以后，究竟是为谁辛苦、为谁酿出香甜呢？',nt:'赞美辛勤劳动的蜜蜂，也让人思考劳动的意义。'},
+ {id:'yuandan',t:'元日',a:'王安石',d:'宋',lv:'三年级',th:'节日',e:'🧨',L:['爆竹声中一岁除，','春风送暖入屠苏。','千门万户曈曈日，','总把新桃换旧符。'],tr:'鞭炮声送走了旧的一年，春风把温暖送进屠苏酒里。初升的太阳照着千家万户，人们都取下旧桃符，换上新的春联。',nt:'写春节的热闹和新气象。'},
+ {id:'qingming',t:'清明',a:'杜牧',d:'唐',lv:'三年级',th:'节日',e:'🌧️',L:['清明时节雨纷纷，','路上行人欲断魂。','借问酒家何处有？','牧童遥指杏花村。'],tr:'清明时节，细雨纷纷，路上赶路的人心里很伤感。问一声哪里有酒家？小牧童远远地指向杏花深处的村庄。',nt:'写出清明时节的天气和行人的心情。'},
+ {id:'chongyang',t:'九月九日忆山东兄弟',a:'王维',d:'唐',lv:'三年级',th:'思乡',e:'🍂',L:['独在异乡为异客，','每逢佳节倍思亲。','遥知兄弟登高处，','遍插茱萸少一人。'],tr:'我独自在他乡做客，每到过节就更加想念亲人。远远想到兄弟们登高的时候，大家头上插着茱萸，却少了我一个人。',nt:'写重阳节思念家乡的亲人。'},
+ {id:'wangtianmenshan',t:'望天门山',a:'李白',d:'唐',lv:'三年级',th:'山水',e:'⛰️',L:['天门中断楚江开，','碧水东流至此回。','两岸青山相对出，','孤帆一片日边来。'],tr:'天门山被楚江从中间冲断，碧绿的江水向东流到这里打了个转。两岸的青山相对着出现在眼前，一片小船从太阳升起的地方驶来。',nt:'描绘天门山夹江对峙、江水奔流的壮丽景色。'},
+ {id:'yinhushang',t:'饮湖上初晴后雨',a:'苏轼',d:'宋',lv:'三年级',th:'山水',e:'🛶',L:['水光潋滟晴方好，','山色空蒙雨亦奇。','欲把西湖比西子，','淡妆浓抹总相宜。'],tr:'晴天时湖水波光闪闪，正好看；下雨时山色朦朦胧胧，也很奇妙。如果把西湖比作美女西施，不管淡妆还是浓妆，都很合适。',nt:'用西施比喻西湖，“淡妆浓抹总相宜”成为赞美西湖的名句。'},
+ {id:'youziyin',t:'游子吟',a:'孟郊',d:'唐',lv:'三年级',th:'母爱',e:'🧵',L:['慈母手中线，','游子身上衣。','临行密密缝，','意恐迟迟归。','谁言寸草心，','报得三春晖。'],tr:'慈爱的母亲手里拿着针线，缝着即将远行的儿子身上的衣服。临行前一针一线缝得密密实实，担心孩子迟迟回不来。谁说小草一样的心，能报答得了春天阳光的恩情呢？',nt:'歌颂伟大无私的母爱。'},
+ {id:'luzhai',t:'鹿柴',a:'王维',d:'唐',lv:'三年级',th:'山水',e:'🌳',L:['空山不见人，','但闻人语响。','返景入深林，','复照青苔上。'],tr:'空荡荡的山里看不见人，只听见有人说话的声音。夕阳的光线照进密密的树林，又照在青苔上。',nt:'写出山林的幽静。'},
+ {id:'sujiandejiang',t:'宿建德江',a:'孟浩然',d:'唐',lv:'三年级',th:'思乡',e:'⛵',L:['移舟泊烟渚，','日暮客愁新。','野旷天低树，','江清月近人。'],tr:'把小船停靠在雾气笼罩的小洲边，太阳落山了，旅人的愁思又添了几分。原野空旷，天好像比树还低；江水清澈，月亮仿佛也和人亲近了。',nt:'写诗人在旅途中望着江月思念家乡。'},
+ {id:'tixilinbi',t:'题西林壁',a:'苏轼',d:'宋',lv:'三年级',th:'哲理',e:'⛰️',L:['横看成岭侧成峰，','远近高低各不同。','不识庐山真面目，','只缘身在此山中。'],tr:'从横面看是连绵的山岭，从侧面看是耸立的山峰，远近高低看到的景色都不一样。看不清庐山本来的面貌，是因为自己就站在庐山之中。',nt:'告诉我们看问题要全面，换个角度会有新发现。'},
+ {id:'mujiangyin',t:'暮江吟',a:'白居易',d:'唐',lv:'三年级',th:'山水',e:'🌇',L:['一道残阳铺水中，','半江瑟瑟半江红。','可怜九月初三夜，','露似真珠月似弓。'],tr:'一道夕阳铺在江面上，江水一半碧绿一半被染成红色。最可爱的是九月初三的夜晚，露珠像珍珠，初月像弯弓。',nt:'写秋天傍晚江边的美景。'},
+ {id:'xuemei',t:'雪梅',a:'卢钺',d:'宋',lv:'三年级',th:'冬天',e:'❄️',L:['梅雪争春未肯降，','骚人阁笔费评章。','梅须逊雪三分白，','雪却输梅一段香。'],tr:'梅花和雪花都争着说自己更有春色，谁也不肯认输，诗人放下笔也难以评判。梅花比雪花少三分白，雪花却比梅花少一段香。',nt:'告诉我们每个人都有自己的长处和短处。'},
+ {id:'jueju2',t:'绝句（迟日江山丽）',a:'杜甫',d:'唐',lv:'二年级',th:'春天',e:'🌷',L:['迟日江山丽，','春风花草香。','泥融飞燕子，','沙暖睡鸳鸯。'],tr:'春日里江山美丽如画，春风送来花草的芳香。泥土湿软，燕子飞来飞去衔泥筑巢；沙滩温暖，鸳鸯安心地睡着。',nt:'写出春天温暖、生机勃勃的景象。'},
+ {id:'zengliujingwen',t:'赠刘景文',a:'苏轼',d:'宋',lv:'三年级',th:'秋天',e:'🍊',L:['荷尽已无擎雨盖，','菊残犹有傲霜枝。','一年好景君须记，','最是橙黄橘绿时。'],tr:'荷花凋谢了，已经看不到像伞一样的荷叶；菊花残了，却还留着不怕风霜的枝条。一年中最好的景色你要记住，就是橙子金黄、橘子青绿的时候。',nt:'鼓励朋友珍惜时光，乐观向上。'},
+ {id:'yeshusuojian',t:'夜书所见',a:'叶绍翁',d:'宋',lv:'三年级',th:'秋天',e:'🍂',L:['萧萧梧叶送寒声，','江上秋风动客情。','知有儿童挑促织，','夜深篱落一灯明。'],tr:'梧桐叶沙沙作响送来阵阵寒意，江上的秋风吹动了游子的思乡之情。想到家里的小孩正在捉蟋蟀，夜深了，篱笆下还亮着一盏灯。',nt:'写秋天夜晚在外的诗人思念家乡。'},
+ {id:'wangdongting',t:'望洞庭',a:'刘禹锡',d:'唐',lv:'三年级',th:'山水',e:'🌕',L:['湖光秋月两相和，','潭面无风镜未磨。','遥望洞庭山水翠，','白银盘里一青螺。'],tr:'湖水的光与秋夜的月互相映照，湖面没有风，像一面没有磨过的铜镜。远远望去，洞庭湖的山青翠欲滴，就像白银盘里放着一只青螺。',nt:'把洞庭湖比作白银盘，把君山比作青螺，想象奇妙。'},
+ {id:'qiqiao',t:'乞巧',a:'林杰',d:'唐',lv:'三年级',th:'节日',e:'🌉',L:['七夕今宵看碧霄，','牵牛织女渡河桥。','家家乞巧望秋月，','穿尽红丝几万条。'],tr:'七夕今晚抬头看碧蓝的天空，好像能看到牛郎织女走过鹊桥相会。家家户户望着秋月穿针乞巧，穿过的红丝有几万条。',nt:'写七夕节人们乞求心灵手巧的习俗。'},
+ {id:'change',t:'嫦娥',a:'李商隐',d:'唐',lv:'三年级',th:'神话',e:'🥮',L:['云母屏风烛影深，','长河渐落晓星沉。','嫦娥应悔偷灵药，','碧海青天夜夜心。'],tr:'云母屏风上烛光越来越暗，银河渐渐沉落，晨星也消失了。嫦娥应该后悔偷吃了灵药吧，如今只能对着碧海青天夜夜孤独。',nt:'借嫦娥的故事写孤独的心情。'},
+ {id:'shihuiyin',t:'石灰吟',a:'于谦',d:'明',lv:'三年级',th:'品格',e:'🪨',L:['千锤万凿出深山，','烈火焚烧若等闲。','粉骨碎身浑不怕，','要留清白在人间。'],tr:'石灰石经过千锤万凿才从深山里开采出来，把烈火的焚烧看得平平常常。就算粉身碎骨也毫不害怕，只要能把清白留在人世间。',nt:'借石灰表达不怕牺牲、坚守清白的志向。'},
+ {id:'zhushi',t:'竹石',a:'郑燮',d:'清',lv:'三年级',th:'品格',e:'🎍',L:['咬定青山不放松，','立根原在破岩中。','千磨万击还坚劲，','任尔东西南北风。'],tr:'竹子紧紧咬着青山不放松，根扎在破裂的岩石缝里。经历千次磨难万次打击仍然坚强挺拔，不管东西南北风怎样吹。',nt:'赞美竹子坚韧顽强、不怕困难的品格。'}
+];
+Object.assign(GAMES,{
+  poemFill:{name:'古诗补句闯关',desc:'根据上句选出正确的下句',icon:'📜'},
+  poemAuthor:{name:'诗人配对',desc:'给古诗找到正确的作者',icon:'✍️'}
+});
+Object.assign(GEN,{
+  poemFill(n){return loopN(n,()=>{const p=pick(POEMS);const i=ri(0,p.L.length-2);const ans=p.L[i+1];const pool=POEMS.filter(x=>x.id!==p.id).flatMap(x=>x.L);const others=shuffle(pool.filter(s=>s!==ans)).slice(0,3);const o=makeOpts(ans,others);return {stem:`《${p.t}》中，“${p.L[i]}”的下一句是？`,options:o.options,answer:o.answer};});},
+  poemAuthor(n){return loopN(n,()=>{const p=pick(POEMS);const ans=p.a;const others=shuffle(POEMS.filter(x=>x.a!==ans)).slice(0,3).map(x=>x.a);const o=makeOpts(ans,others);return {stem:`《${p.t}》的作者是哪位诗人？`,options:o.options,answer:o.answer};});}
+});
+
+/* ================= 古诗乐园视图 ================= */
+state.poemFilter = state.poemFilter || '全部';
+function savePoems(){ save(); }
+
+function renderPoemHome(){
+  const levels=['全部','启蒙','一年级','二年级','三年级'];
+  const f=state.poemFilter;
+  const list=POEMS.filter(p=>f==='全部'||p.lv===f);
+  const learned=Object.keys(state.poemsLearned).length;
+  const tabs=levels.map(lv=>`<button data-act="poemFilter" data-v="${lv}" style="flex:0 0 auto;border:none;border-radius:999px;padding:9px 16px;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit;background:${f===lv?'linear-gradient(135deg,#FF8A5C,#E84A3A)':'#fff'};color:${f===lv?'#fff':'#5A6B7D'};box-shadow:0 3px 0 ${f===lv?'#C93A2E':'#D6E6F2'};">${lv}</button>`).join('');
+  const items=list.map((p,i)=>`
+    <div class="gitem" style="animation-delay:${Math.min(i*0.03,0.3)}s" data-act="poemDetail" data-id="${p.id}">
+      <div class="gi" style="background:#FDECEA;font-size:26px">${p.e}</div>
+      <div style="flex:1;min-width:0">
+        <h4>${p.t} <span style="font-size:12px;color:#9AAABB;font-weight:800">${p.d}·${p.a}</span></h4>
+        <p>${p.lv} · ${p.th}${state.poemsLearned[p.id]?' · ✅已背':''}</p>
+      </div>
+      <div class="arrow">›</div>
+    </div>`).join('');
+  app.innerHTML = topbar('#/home') + `
+    <div class="hero">
+      <div>
+        <h1>古诗乐园</h1>
+        <p>已背会 <b style="color:#E84A3A">${learned}</b> / ${POEMS.length} 首<br>听朗读 · 看译文 · 补句闯关 · 打卡</p>
+      </div>
+      <div class="owl">📜</div>
+    </div>
+    <div class="gamelist" style="margin-bottom:14px">
+      <div class="gitem" data-act="play" data-m="poem" data-g="poemFill">
+        <div class="gi" style="background:#FDECEA">📜</div>
+        <div><h4>古诗补句闯关</h4><p>根据上句选出正确的下句</p></div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="gitem" data-act="play" data-m="poem" data-g="poemAuthor">
+        <div class="gi" style="background:#EAF4FF">✍️</div>
+        <div><h4>诗人配对</h4><p>给古诗找到正确的作者</p></div>
+        <div class="arrow">›</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;-webkit-overflow-scrolling:touch;">${tabs}</div>
+    <div class="gamelist">${items || '<div class="note">该级别暂无古诗，换个筛选看看吧～</div>'}</div>`;
+}
+
+function renderPoemDetail(id){
+  const idx=POEMS.findIndex(p=>p.id===id);
+  if(idx<0){ go('#/poem'); return; }
+  const p=POEMS[idx], prev=POEMS[idx-1], next=POEMS[idx+1];
+  const learned=!!state.poemsLearned[p.id];
+  const lines=p.L.map((line,i)=>`<div data-act="poemLine" data-id="${p.id}" data-i="${i}" style="cursor:pointer;border-radius:12px;padding:3px 8px;display:inline-block;">${line}</div>`).join('');
+  app.innerHTML = topbar('#/poem') + `
+    <div class="qcard" style="margin-top:14px;">
+      <div style="font-size:54px;line-height:1">${p.e}</div>
+      <div style="font-size:27px;font-weight:900;color:#C93A2E;margin-top:8px">${p.t}</div>
+      <div style="color:#7A8B9C;font-weight:700;margin-top:5px;font-size:14.5px">${p.d} · ${p.a} · ${p.lv} · ${p.th}</div>
+      <div style="margin-top:16px;font-size:23px;font-weight:900;line-height:2.15;color:#243B53;">${lines}</div>
+      <button class="speak-btn" data-act="poemSpeak" data-id="${p.id}">🔊 听老师朗读</button>
+    </div>
+    <div class="qcard" style="margin-top:14px;text-align:left;">
+      <div style="font-weight:900;color:#C93A2E;font-size:17px;margin-bottom:6px">📖 白话译文</div>
+      <div style="font-size:15.5px;line-height:1.85;color:#44566B">${p.tr}</div>
+      <div style="font-weight:900;color:#C93A2E;font-size:17px;margin:16px 0 6px">💡 小讲解</div>
+      <div style="font-size:15.5px;line-height:1.85;color:#44566B">${p.nt}</div>
+    </div>
+    <div style="padding:0 16px;margin-top:16px;display:flex;flex-direction:column;gap:10px;">
+      <button class="btn btn-primary" data-act="poemLearn" data-id="${p.id}">${learned?'✅ 已背会（点击取消打卡）':'✅ 我会背了，打卡 +1⭐'}</button>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-secondary" style="margin-top:0;flex:1" data-act="play" data-m="poem" data-g="poemFill">🎮 补句闯关</button>
+        <button class="btn btn-secondary" style="margin-top:0;flex:1" data-act="play" data-m="poem" data-g="poemAuthor">✍️ 诗人配对</button>
+      </div>
+      <div style="display:flex;gap:10px;">
+        ${prev?`<button class="btn btn-secondary" style="margin-top:0;flex:1" data-act="goto" data-hash="#/poem/${prev.id}">‹ 上一首</button>`:'<div style="flex:1"></div>'}
+        ${next?`<button class="btn btn-secondary" style="margin-top:0;flex:1" data-act="goto" data-hash="#/poem/${next.id}">下一首 ›</button>`:'<div style="flex:1"></div>'}
+      </div>
+    </div>`;
+}
+function speakPoem(id){ const p=POEMS.find(x=>x.id===id); if(!p) return; speak(p.L.join(''),'zh-CN'); }
+function markPoem(id){
+  const p=POEMS.find(x=>x.id===id); if(!p) return;
+  if(state.poemsLearned[id]){ delete state.poemsLearned[id]; toast('已取消打卡'); }
+  else { state.poemsLearned[id]={learnedAt:dateKey(),reviewCount:0,nextReview:dateKey()}; state.stars++; save(); noteStar(1); updateStarPill(); sfx.star(); confetti(18); toast('🎉 打卡成功，获得 1 颗星！'); }
+  savePoems(); renderPoemDetail(id);
+}
+app.addEventListener('click', e=>{
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  const act=el.dataset.act;
+  if(act==='poemFilter'){ state.poemFilter=el.dataset.v; renderPoemHome(); }
+  if(act==='poemLine'){ const p=POEMS.find(x=>x.id===el.dataset.id); if(p){ speak(p.L[+el.dataset.i],'zh-CN'); } }
+});
+
+/* ================= AI 古诗小老师（可选联网，OpenAI 兼容） ================= */
+state.ai = store.get('ai',{baseURL:'https://ark.cn-beijing.volces.com/api/v3',apiKey:'',model:'doubao-seed-1-6-250615'});
+state.aiMsgs = store.get('aiMsgs',[]);
+state.aiOpen = false;
+state.aiBusy = false;
+function saveAIMsgs(){ store.set('aiMsgs',state.aiMsgs); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function aiBubble(m){
+  const user=m.role==='user';
+  return `<div style="display:flex;justify-content:${user?'flex-end':'flex-start'};">
+    <div style="max-width:84%;background:${user?'linear-gradient(135deg,#8E7BFF,#6A4FE0)':'#fff'};color:${user?'#fff':'#243B53'};padding:11px 15px;border-radius:18px;${user?'border-bottom-right-radius:6px':'border-bottom-left-radius:6px'};font-size:15.5px;line-height:1.7;box-shadow:0 4px 12px rgba(46,120,180,.12);white-space:pre-wrap;word-break:break-word;">${escapeHtml(m.content)}</div>
+  </div>`;
+}
+function aiNeedsKey(){ return /volces\.com/i.test(state.ai.baseURL) && !state.ai.apiKey; }
+function renderAI(){
+  const cfg=state.ai;
+  const settings = state.aiOpen ? `
+    <div class="qcard" style="margin:12px 16px 0;text-align:left;">
+      <div style="font-weight:900;font-size:17px;margin-bottom:10px;color:#5B3FD0">🔑 大模型接口设置（OpenAI 兼容）</div>
+      <label style="font-size:13.5px;font-weight:800;color:#5A6B7D">接口地址 Base URL</label>
+      <input id="aiBase" value="${escapeHtml(cfg.baseURL)}" placeholder="https://.../v1" style="width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);font-size:14px;margin:6px 0 12px;font-family:inherit;box-sizing:border-box;">
+      <label style="font-size:13.5px;font-weight:800;color:#5A6B7D">API Key</label>
+      <input id="aiKey" type="password" value="${escapeHtml(cfg.apiKey)}" placeholder="sk-..." style="width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);font-size:14px;margin:6px 0 12px;font-family:inherit;box-sizing:border-box;">
+      <label style="font-size:13.5px;font-weight:800;color:#5A6B7D">模型名称 / Endpoint ID</label>
+      <input id="aiModel" value="${escapeHtml(cfg.model)}" placeholder="如 doubao-seed-... 或 ep-xxx" style="width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);font-size:14px;margin:6px 0 12px;font-family:inherit;box-sizing:border-box;">
+      <button class="btn btn-primary" data-act="aiSave">保存设置</button>
+      <div class="note" style="margin:12px 0 0">Key 只保存在本机，不会写进安装包；调用需联网。支持豆包/火山方舟、DeepSeek、OpenAI 等兼容接口。如果接口地址填的是自家云函数中转地址，API Key 可以留空，由云端保管密钥。</div>
+    </div>` : '';
+  const body = aiNeedsKey() ? `
+    <div class="result" style="margin-top:16px">
+      <div class="bigstar" style="font-size:64px">🤖</div>
+      <div class="result-title" style="font-size:24px">还没有配置 AI 老师</div>
+      <div class="result-sub">配置一个大模型 API Key 后，就能和 AI 古诗小老师对话啦。<br>不配置也能正常使用全部离线游戏和古诗。</div>
+      <button class="btn btn-primary" data-act="aiToggleSet">⚙️ 去配置 API Key</button>
+    </div>` : `
+    <div id="aiMsgs" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:260px;">
+      ${state.aiMsgs.length?state.aiMsgs.map(aiBubble).join(''):`<div style="text-align:center;color:#8A99A8;font-weight:700;padding:30px 10px;">👋 你好呀！我是毛豆老师，<br>可以问我古诗、让我带背哦～</div>`}
+      ${state.aiBusy?'<div style="display:flex;justify-content:flex-start;"><div style="background:#fff;color:#5A6B7D;padding:11px 15px;border-radius:18px;border-bottom-left-radius:6px;font-size:15px;box-shadow:0 4px 12px rgba(46,120,180,.12);">老师正在思考…</div></div>':''}
+    </div>
+    <div style="padding:0 16px 10px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        ${['教我背《静夜思》','《咏鹅》讲了什么？','出一道古诗题'].map(q=>`<button class="speak-btn" style="margin:0;font-size:13.5px;padding:9px 15px" data-act="aiQuick" data-q="${q}">${q}</button>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-end;">
+        <textarea id="aiInput" rows="1" placeholder="问 AI 老师古诗问题…" style="flex:1;border:2px solid var(--line);border-radius:18px;padding:13px 16px;font-size:16px;font-family:inherit;resize:none;max-height:110px;box-sizing:border-box;"></textarea>
+        <button class="icon-btn" style="width:50px;height:50px;background:linear-gradient(135deg,#8E7BFF,#6A4FE0);color:#fff;font-size:22px;flex:0 0 50px;border:none" data-act="aiSend" aria-label="发送">➤</button>
+      </div>
+    </div>`;
+  app.innerHTML = topbar('#/home') + `
+    <div class="module-hero" style="background:linear-gradient(135deg,#8E7BFF,#6A4FE0)">
+      <div class="mh-ico">🤖</div>
+      <div><h2>AI 古诗小老师</h2><p>陪你背诗 · 讲古诗 · 趣味问答</p></div>
+    </div>
+    <div style="padding:0 16px;display:flex;justify-content:flex-end;">
+      <button class="speak-btn" style="margin:0" data-act="aiToggleSet">⚙️ ${state.aiOpen?'收起设置':'API 设置'}</button>
+    </div>
+    ${settings}
+    ${body}`;
+  setTimeout(()=>{ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); },60);
+}
+async function callAI(){
+  const cfg=state.ai;
+  const sys={role:'system',content:'你是面向3-8岁儿童的古诗启蒙小老师“毛豆老师”。用简单、温柔、鼓励的中文回答，每次不超过120字；可以带背古诗、讲解诗意、出简单古诗选择题、回答儿童关于古诗和自然的问题；只回答与儿童古诗启蒙、传统文化相关的内容，遇到无关或危险请求要温和拒绝。回答中可适当使用emoji。'};
+  const messages=[sys,...state.aiMsgs.slice(-12)];
+  const headers={'Content-Type':'application/json'}; if(cfg.apiKey) headers['Authorization']='Bearer '+cfg.apiKey;
+  const resp=await fetch(cfg.baseURL.replace(/\/+$/,'')+'/chat/completions',{
+    method:'POST',
+    headers,
+    body:JSON.stringify({model:cfg.model,messages,temperature:0.7,max_tokens:400})
+  });
+  if(!resp.ok){ let t=''; try{ t=await resp.text(); }catch(e){} throw new Error('HTTP '+resp.status+' '+t.slice(0,150)); }
+  const data=await resp.json();
+  const content=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+  if(!content) throw new Error('返回格式异常');
+  return content.trim();
+}
+async function sendAI(){
+  if(state.aiBusy) return;
+  const input=$('#aiInput');
+  const text=(input&&input.value||'').trim();
+  if(!text){ toast('先说点什么吧～'); return; }
+  if(aiNeedsKey()){ state.aiOpen=true; renderAI(); return; }
+  state.aiMsgs.push({role:'user',content:text}); saveAIMsgs();
+  state.aiBusy=true; renderAI();
+  try{
+    const reply=await callAI();
+    state.aiMsgs.push({role:'assistant',content:reply});
+  }catch(err){
+    state.aiMsgs.push({role:'assistant',content:'哎呀，AI 老师暂时连不上：'+(err.message||err)+'。请检查网络和 API Key，或稍后再试。'});
+  }
+  state.aiBusy=false; saveAIMsgs(); renderAI();
+}
+function toggleAISettings(){ state.aiOpen=!state.aiOpen; renderAI(); }
+function saveAIConfig(){
+  const b=$('#aiBase'),k=$('#aiKey'),m=$('#aiModel');
+  if(b&&b.value.trim()) state.ai.baseURL=b.value.trim();
+  state.ai.apiKey=(k&&k.value.trim())||'';
+  if(m&&m.value.trim()) state.ai.model=m.value.trim();
+  store.set('ai',state.ai);
+  toast('✅ 设置已保存到本机');
+  state.aiOpen=false; renderAI();
+}
+app.addEventListener('click', e=>{
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  if(el.dataset.act==='aiQuick'){ const inp=$('#aiInput'); if(inp){ inp.value=el.dataset.q; } sendAI(); }
+});
+
+/* ================= 云账号与多设备同步 ================= */
+const CLOUD = { url:'https://nxdjfumevhfnntunyvuj.supabase.co', key:'sb_publishable_YqPENvjxQ3Kc7KmFG9gyJA_XHvSCaUQ' };
+state.cloud = store.get('cloudSession', null);
+state.syncMsg = '';
+function cloudSaveSession(s){ state.cloud=s; store.set('cloudSession', s); }
+function cloudHeaders(token){ const h={'apikey':CLOUD.key,'Content-Type':'application/json'}; if(token) h['Authorization']='Bearer '+token; return h; }
+async function authPost(path, body){ const r=await fetch(CLOUD.url+'/auth/v1/'+path,{method:'POST',headers:cloudHeaders(),body:JSON.stringify(body||{})}); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error_description||d.msg||d.message||('HTTP '+r.status)); return d; }
+function adoptSession(d){ if(!d||!d.access_token) return false; cloudSaveSession({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+((d.expires_in||3600)*1000),user:d.user,lastSync:0}); return true; }
+async function ensureToken(){
+  const c=state.cloud; if(!c||!c.access_token) throw new Error('未登录');
+  if(c.expires_at && Date.now() < c.expires_at - 60000) return c.access_token;
+  if(!c.refresh_token) return c.access_token;
+  const r=await fetch(CLOUD.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:cloudHeaders(),body:JSON.stringify({refresh_token:c.refresh_token})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok || !d.access_token) throw new Error('登录已过期，请重新登录');
+  adoptSession(d); return state.cloud.access_token;
+}
+async function cloudPullRaw(){
+  const token=await ensureToken();
+  const r=await fetch(CLOUD.url+'/rest/v1/learner_data?id=eq.'+state.cloud.user.id+'&select=data,updated_at',{headers:cloudHeaders(token)});
+  if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));
+  const rows=await r.json(); return Array.isArray(rows)&&rows[0]?rows[0]:null;
+}
+async function cloudPush(){
+  if(!state.cloud||!state.cloud.access_token) return;
+  const token=await ensureToken();
+  const r=await fetch(CLOUD.url+'/rest/v1/learner_data?on_conflict=id',{method:'POST',headers:Object.assign(cloudHeaders(token),{'Prefer':'resolution=merge-duplicates'}),body:JSON.stringify({id:state.cloud.user.id,data:profileBook,updated_at:new Date().toISOString()})});
+  if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));
+  state.cloud.lastSync=Date.now(); store.set('cloudSession',state.cloud);
+  const el=$('#syncTime'); if(el) el.textContent='上次同步 '+new Date(state.cloud.lastSync).toLocaleTimeString();
+}
+let pushTimer=null;
+function schedulePush(){ clearTimeout(pushTimer); pushTimer=setTimeout(()=>{ cloudPush().catch(()=>{}); },2500); }
+function adoptBook(book){
+  profileBook=book; store.set('profiles_v2',profileBook);
+  const p=activeProfile(); state.stars=p.stars||0; state.played=p.played||{}; state.poemsLearned=normalizePoems(p.poems); p.poems=state.poemsLearned; state.stage=p.stage||'ready'; state.session=null;
+}
+async function cloudAfterLogin(prefix){
+  state.syncMsg='⏳ 正在同步云端数据…'; renderAccount();
+  try{
+    const row=await cloudPullRaw();
+    if(row && row.data && Array.isArray(row.data.list) && row.data.list.length){
+      adoptBook(row.data);
+      state.syncMsg='✅ '+(prefix||'已登录')+'，已载入云端学习记录（'+row.data.list.length+' 个学习人）';
+    } else {
+      await cloudPush();
+      state.syncMsg='✅ '+(prefix||'已登录')+'，本机学习记录已上传到云端';
+    }
+  }catch(err){ state.syncMsg='⚠️ 登录成功，但同步失败：'+err.message; }
+  renderAccount();
+}
+async function cloudSignup(){
+  const e=($('#accEmail')&&$('#accEmail').value||'').trim(), p=($('#accPass')&&$('#accPass').value||'');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ toast('请输入正确的邮箱'); return; }
+  if(p.length<6){ toast('密码至少6位'); return; }
+  state.syncMsg='⏳ 正在注册…'; renderAccount();
+  try{ const d=await authPost('signup',{email:e,password:p});
+    if(adoptSession(d)){ await cloudAfterLogin('注册成功'); }
+    else { state.syncMsg='✅ 注册成功！确认邮件已发到 '+e+'，请去邮箱点确认链接，然后回来点“登录”。'; renderAccount(); }
+  }catch(err){ state.syncMsg='⚠️ 注册失败：'+err.message; renderAccount(); }
+}
+async function cloudLogin(){
+  const e=($('#accEmail')&&$('#accEmail').value||'').trim(), p=($('#accPass')&&$('#accPass').value||'');
+  if(!e||!p){ toast('请填写邮箱和密码'); return; }
+  state.syncMsg='⏳ 正在登录…'; renderAccount();
+  try{ const d=await authPost('token?grant_type=password',{email:e,password:p}); adoptSession(d); await cloudAfterLogin('登录成功'); }
+  catch(err){ state.syncMsg='⚠️ 登录失败：'+err.message+'（若刚注册，请先点邮箱里的确认链接）'; renderAccount(); }
+}
+function cloudLogout(){ clearTimeout(pushTimer); cloudSaveSession(null); state.syncMsg='已退出账号，本机学习记录仍然保留。'; renderAccount(); }
+async function cloudPullNow(){
+  if(!state.cloud||!state.cloud.access_token){ toast('请先登录'); return; }
+  state.syncMsg='⏳ 正在从云端下载…'; renderAccount();
+  try{ const row=await cloudPullRaw();
+    if(row&&row.data&&Array.isArray(row.data.list)&&row.data.list.length){ adoptBook(row.data); state.syncMsg='✅ 已用云端记录覆盖本机（'+row.data.list.length+' 个学习人）'; }
+    else { await cloudPush(); state.syncMsg='☁️ 云端还没有记录，已把本机记录上传'; }
+  }catch(err){ state.syncMsg='⚠️ 下载失败：'+err.message; }
+  renderAccount();
+}
+async function cloudPushNow(){
+  if(!state.cloud||!state.cloud.access_token){ toast('请先登录'); return; }
+  state.syncMsg='⏳ 正在上传本机记录…'; renderAccount();
+  try{ await cloudPush(); state.syncMsg='✅ 本机记录已上传到云端'; }catch(err){ state.syncMsg='⚠️ 上传失败：'+err.message; }
+  renderAccount();
+}
+function renderAccount(){
+  const c=state.cloud, logged=!!(c&&c.access_token);
+  const msg=state.syncMsg?'<div class="note" style="margin:12px 0 0">'+escapeHtml(state.syncMsg)+'</div>':'';
+  if(!logged){
+    app.innerHTML=topbar('#/home')+`
+      <div class="module-hero" style="background:linear-gradient(135deg,#5AB0FF,#2F7FE0)"><div class="mh-ico">☁️</div><div><h2>云账号登录</h2><p>安卓手机与苹果网页用同一账号，学习记录自动同步</p></div></div>
+      <div class="qcard" style="text-align:left">
+        <div style="font-weight:900;margin-bottom:8px">邮箱</div>
+        <input id="accEmail" type="email" placeholder="parent@example.com" style="width:100%;padding:13px;border:2px solid var(--line);border-radius:14px;font-size:16px;font-family:inherit;box-sizing:border-box">
+        <div style="font-weight:900;margin:12px 0 8px">密码（至少 6 位）</div>
+        <input id="accPass" type="password" placeholder="输入密码" style="width:100%;padding:13px;border:2px solid var(--line);border-radius:14px;font-size:16px;font-family:inherit;box-sizing:border-box">
+        <button class="btn btn-primary" data-act="accLogin">登录并同步</button>
+        <button class="btn btn-secondary" data-act="accSignup">第一次使用？注册账号</button>
+        ${msg}
+      </div>
+      <div class="note">同步内容包括：所有学习人的星星、错题本、学习日历、时长、古诗打卡和薄弱点数据。不登录也能正常离线使用，记录只保存在本机。</div>`;
+    return;
+  }
+  const email=(c.user&&c.user.email)||'已登录';
+  app.innerHTML=topbar('#/home')+`
+    <div class="module-hero" style="background:linear-gradient(135deg,#22C99A,#12A87C)"><div class="mh-ico">☁️</div><div><h2>已登录 · 云同步开启</h2><p>${escapeHtml(email)}</p></div></div>
+    <div class="qcard" style="text-align:left">
+      <div style="font-size:15px;color:#7A8B9C;font-weight:800">当前状态</div>
+      <div id="syncTime" style="font-size:19px;font-weight:900;color:#16803D;margin:6px 0 2px">${c.lastSync?'上次同步 '+new Date(c.lastSync).toLocaleTimeString():'登录后会自动同步'}</div>
+      <button class="btn btn-primary" data-act="accPush">⬆️ 把本机记录上传到云端</button>
+      <button class="btn btn-secondary" data-act="accPull">⬇️ 从云端下载（覆盖本机）</button>
+      <button class="btn btn-secondary" data-act="accLogout">退出登录</button>
+      ${msg}
+    </div>
+    <div class="note">学习过程中的星星、答题、错题会自动上传（约 2 秒内）。换手机后登录同一账号并点“从云端下载”，即可恢复记录。</div>`;
+}
+try{ if(state.cloud&&state.cloud.access_token&&state.cloud.expires_at&&Date.now()>state.cloud.expires_at-60000){ ensureToken().catch(()=>{}); } }catch(e){}
+
+/* ================= 在线题库更新 ================= */
+function rebuildCharUniq(){ const cnt={}; CHARS.forEach(c=>{cnt[c[1]]=(cnt[c[1]]||0)+1;}); CHARS_UNIQ.length=0; CHARS.forEach(c=>{ if(cnt[c[1]]===1) CHARS_UNIQ.push(c); }); }
+function applyBankData(d){
+  let n=0;
+  if(d && Array.isArray(d.chars)) d.chars.forEach(c=>{ if(Array.isArray(c)&&c[0]&&c[1]&&!CHARS.some(x=>x[0]===c[0])){ CHARS.push([String(c[0]),String(c[1])]); n++; } });
+  if(d && d.vocab && typeof d.vocab==='object') Object.keys(d.vocab).forEach(k=>{ if(!Array.isArray(d.vocab[k])) return; if(!VOCAB[k]) VOCAB[k]=[]; d.vocab[k].forEach(w=>{ if(Array.isArray(w)&&w[0]&&w[1]&&!VOCAB[k].some(x=>x[0]===w[0])){ VOCAB[k].push([String(w[0]),String(w[1])]); n++; } }); });
+  if(d && Array.isArray(d.poems)) d.poems.forEach(p=>{ if(p&&p.id&&p.t&&Array.isArray(p.L)&&!POEMS.some(x=>x.id===p.id)){ POEMS.push(p); n++; } });
+  rebuildCharUniq();
+  return n;
+}
+function initBank(){ try{ const saved=store.get('bankData',null); if(saved) applyBankData(saved); }catch(e){} }
+async function updateBank(){
+  const inp=$('#bankUrl'); const url=(inp&&inp.value||'').trim();
+  const cfg=store.get('bankCfg',{})||{};
+  if(!/^https?:\/\//i.test(url)){ toast('请填写有效的 https 地址'); return; }
+  cfg.url=url; cfg.status='正在检查更新…'; store.set('bankCfg',cfg);
+  try{
+    const resp=await fetch(url+(url.includes('?')?'&':'?')+'_t='+Date.now());
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    const d=await resp.json();
+    const n=applyBankData(d);
+    if(n>0) store.set('bankData',d);
+    cfg.status='✅ 更新完成：新增 '+n+' 条（'+dateKey()+'）'; cfg.updatedAt=Date.now(); store.set('bankCfg',cfg);
+    toast('题库已更新，新增 '+n+' 条');
+  }catch(err){
+    cfg.status='⚠️ 更新失败：'+(err.message||err)+'。请检查网络和地址，离线内容不受影响。'; store.set('bankCfg',cfg);
+    toast('更新失败，请检查地址');
+  }
+  if((location.hash||'').includes('/profiles')) renderProfiles();
+}
+/* ================= 应用在线升级（OTA） ================= */
+const OTA_BASE='https://nxdjfumevhfnntunyvuj.supabase.co/storage/v1/object/public/site/';
+async function checkOTA(manual){
+  try{
+    if(manual) toast('正在检查更新…');
+    const r=await fetch(OTA_BASE+'version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    if(!j||!j.ver) throw new Error('版本信息有误');
+    const builtin=window.__APP_VER__||'0';
+    let pending=null; try{ pending=JSON.parse(localStorage.getItem('yxj_ota')||'null'); }catch(e){}
+    if(__verCmp(j.ver,builtin)<=0){ if(manual) toast('已是最新版本 v'+builtin); return; }
+    if(pending&&pending.ver===j.ver&&__verCmp(pending.ver,builtin)>0){
+      if(confirm('新版本 v'+j.ver+' 已下载，现在重启生效？')) location.reload();
+      return;
+    }
+    if(manual) toast('发现新版本 v'+j.ver+'，正在下载…');
+    const hr=await fetch(OTA_BASE+'index.html?t='+Date.now(),{cache:'no-store'});
+    if(!hr.ok) throw new Error('下载失败 HTTP '+hr.status);
+    const html=await hr.text();
+    if(html.length<80000||html.indexOf('__APP_VER__')<0) throw new Error('下载内容不完整');
+    localStorage.setItem('yxj_ota',JSON.stringify({ver:j.ver,html:html,at:Date.now()}));
+    if(confirm('新版本 v'+j.ver+' 已下载，现在重启立即升级？\n（点“取消”则下次打开自动生效）')) location.reload();
+  }catch(e){ if(manual) toast('检查更新失败：'+e.message); }
+}
+
+initBank();
+router();
+setTimeout(function(){ try{ if(navigator.onLine!==false) checkOTA(false); }catch(e){} }, 2500);
+</script>
+</body>
+</html>
