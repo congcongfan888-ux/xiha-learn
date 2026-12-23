@@ -1,5 +1,5 @@
 /* 嘻哈游学乐园 PWA 离线缓存：网页优先，断网回退缓存 */
-var CACHE = 'xiha-learn-v33';
+var CACHE = 'xiha-learn-v34';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(

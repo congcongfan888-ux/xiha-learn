@@ -16,7 +16,7 @@
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}});}
 </script>
 <script>
-window.__APP_VER__='3.3';
+window.__APP_VER__='3.4';
 function __verCmp(a,b){a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x!==y)return x>y?1:-1;}return 0;}
 (function(){try{var o=JSON.parse(localStorage.getItem('yxj_ota')||'null');if(o&&o.html&&o.ver&&__verCmp(o.ver,window.__APP_VER__)>0){document.open();document.write(o.html);document.close();}}catch(e){}})();
 </script>
@@ -654,7 +654,7 @@ function speak(text,lang){
   try{
     const g=++_speakGen;
     window.speechSynthesis.cancel();
-    setTimeout(()=>{ if(g!==_speakGen) return; try{ const u=new SpeechSynthesisUtterance(tx); u.lang=lg; u.rate=.82; u.pitch=1.15; window.speechSynthesis.speak(u); }catch(e){} }, 70);
+    setTimeout(()=>{ if(g!==_speakGen) return; try{ const u=new SpeechSynthesisUtterance(tx); u.lang=lg; u.rate=.82; u.pitch=1.15; u.volume=1; const _vs=(window.speechSynthesis.getVoices?window.speechSynthesis.getVoices():[])||[]; let _v=_vs.find(x=>x.lang&&x.lang.toLowerCase()===lg.toLowerCase())||_vs.find(x=>x.lang&&x.lang.toLowerCase().indexOf(lg.split('-')[0].toLowerCase())===0); if(_v)u.voice=_v; window.speechSynthesis.speak(u); setTimeout(()=>{try{if(window.speechSynthesis.paused)window.speechSynthesis.resume();}catch(e){}},120); }catch(e){} }, 70);
   }catch(e){}
 }
 function stopSpeak(){ _speakGen++; try{ if(hasNativeTTS() && typeof window.AndroidTTS.stop==='function') window.AndroidTTS.stop(); }catch(e){} try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){} }
@@ -775,8 +775,8 @@ const STAGES = [
 function stageInfo(id){ return STAGES.find(s=>s.id===id)||STAGES[2]; }
 function stageGames(){
   const st=state.stage;
-  if(st==='seed') return {math:['count','add10','sub10','compare','shape'],english:['vocabFruit','vocabAnimal','vocabColor','picListen'],hanzi:[],pinyin:['pinyinLetter','pinyinBlend'],logic:['patternEmoji']};
-  if(st==='middle') return {math:['count','add10','sub10','compare','shape','decompose','numPattern','clock','ordinal'],english:['vocabFruit','vocabAnimal','vocabColor','vocabBody','vocabFood','vocabTransport','picWord','picListen','letterMatch','listening'],hanzi:['charRead','measure'],pinyin:['pinyinLetter','shengmu','yunmu','tone','pinyinBlend'],logic:['patternEmoji','classify','sortNum','memory','sortEvent']};
+  if(st==='seed') return {math:['count','add10','sub10','compare','shape'],english:['vocabFruit','vocabAnimal','vocabColor','vocabBody','vocabFamily','vocabFood','picListen','listening'],hanzi:['picHanzi','charRead'],pinyin:['pinyinLetter','pinyinBlend'],logic:['patternEmoji']};
+  if(st==='middle') return {math:['count','add10','sub10','compare','shape','decompose','numPattern','clock','ordinal'],english:['vocabFruit','vocabAnimal','vocabColor','vocabBody','vocabFood','vocabSchool','vocabTransport','vocabFamily','vocabClothes','vocabActions','picWord','picListen','letterMatch','listening'],hanzi:['picHanzi','charRead','measure'],pinyin:['pinyinLetter','shengmu','yunmu','tone','pinyinBlend'],logic:['patternEmoji','classify','sortNum','memory','sortEvent']};
   if(st==='ready') return {math:['count','add10','sub10','add20','sub20','compare','decompose','shape','clock','money','oddEven','ordinal','numPattern','carryAdd','borrowSub','wordProblem'],english:['vocabFruit','vocabAnimal','vocabColor','vocabBody','vocabFood','vocabSchool','vocabTransport','vocabFamily','vocabClothes','vocabActions','vocabNature','vocabMix','picWord','picListen','wordToPic','numbersEn','greetings','listening','letterMatch','letterOrder','beVerb','aAn','plural','thisThat'],hanzi:['picHanzi','charRead','radical','structure','measure','wordBuild'],pinyin:['shengmu','yunmu','zhengti','tone','üRule','pinyinMatch','pinyinBlend'],logic:['patternEmoji','classify','sortNum','sortEvent','reasoning','memory','matrix']};
   const o={}; MODULES.forEach(m=>o[m.id]=m.games.slice()); return o;
 }
@@ -979,7 +979,7 @@ function loopN(n, fn){ const out=[]; const seen=new Set(); let g=0;
   while(out.length<n && g++<n*40){ const q=fn(); if(q && !seen.has(q.stem)){ seen.add(q.stem); out.push(q); } }
   while(out.length<n){ out.push(fn()); } return out; }
 function isYoung(){ return state.stage==='seed'||state.stage==='middle'; }
-function vocabGen(cat,n){ const list=VOCAB[cat]||[];
+function vocabGen(cat,n){ let list=VOCAB[cat]||[]; const _cap={seed:8,middle:14,ready:60,grade1:999}[state.stage]||999; if(_cap&&list.length>_cap) list=list.slice(0,_cap);
   return loopN(n,()=>{ const [w,e]=pick(list); const others=shuffle(list.filter(x=>x[0]!==w)).slice(0,3);
     if(isYoung()){ const o=makeOpts(e,others.map(x=>x[1])); return {stem:'🔊 听一听，是哪一个？',options:o.options,answer:o.answer,say:w,lang:'en-US',autoSpeak:true}; }
     const o=makeOpts(w,others.map(x=>x[0])); return {stem:`${e} 用英语怎么说？`, options:o.options, answer:o.answer, say:w, lang:'en-US'}; }); }
@@ -1020,9 +1020,9 @@ const GEN = {
     const o=makeOpts(num,[num+1,num-1,num+2]);return {stem:`“${NUM_EN[num-1]}” 是数字几？`,options:o.options,answer:o.answer};});},
   greetings(n){return loopN(n,()=>{const q=pick(GREET_Q);const o=makeOpts(q.ans,q.wrongs);return {stem:q.stem,options:o.options,answer:o.answer,long:true};});},
   listening(n){if(isYoung())return loopN(n,()=>vocabGen(pick(Object.keys(VOCAB)),1)[0]);const all=Object.values(VOCAB).flat();return loopN(n,()=>{const [w]=pick(all);const others=shuffle(all.filter(x=>x[0]!==w)).slice(0,3).map(x=>x[0]);const o=makeOpts(w,others);return {stem:'🔊 听一听，选出你听到的单词',options:o.options,answer:o.answer,say:w,lang:'en-US',autoSpeak:true};});},
-  charRead(n){return loopN(n,()=>{const [c,py]=pick(CHARS);
-    if(Math.random()<.5){const others=shuffle(CHARS.filter(x=>x[1]!==py)).slice(0,3).map(x=>x[1]);const o=makeOpts(py,others);return {stem:`“${c}” 的读音是？`,big:c,options:o.options,answer:o.answer};}
-    const others=shuffle(CHARS_UNIQ.filter(x=>x[0]!==c)).slice(0,3).map(x=>x[0]);const o=makeOpts(c,others);return {stem:`读音 “${py}” 是哪个字？`,options:o.options,answer:o.answer};});},
+  charRead(n){return loopN(n,()=>{const [c,py]=pick(v34HanziPool(state.stage));
+    if(Math.random()<.5){const others=shuffle(v34HanziPool(state.stage).filter(x=>x[1]!==py)).slice(0,3).map(x=>x[1]);const o=makeOpts(py,others);return {stem:`“${c}” 的读音是？`,big:c,options:o.options,answer:o.answer};}
+    const others=shuffle(v34HanziPool(state.stage).filter(x=>x[0]!==c)).slice(0,3).map(x=>x[0]);const o=makeOpts(c,others);return {stem:`读音 “${py}” 是哪个字？`,options:o.options,answer:o.answer};});},
   radical(n){return loopN(n,()=>{const [c,r]=pick(RADICALS);const others=shuffle(RADICALS.filter(x=>x[1]!==r)).slice(0,3).map(x=>x[1]);const o=makeOpts(r,others);return {stem:`“${c}” 字的偏旁是？`,big:c,options:o.options,answer:o.answer};});},
   structure(n){return loopN(n,()=>{const [c,s]=pick(STRUCTS);const all=['左右结构','上下结构','全包围结构','半包围结构'];const o=makeOpts(s,all.filter(x=>x!==s));return {stem:`“${c}” 是什么结构？`,big:c,options:o.options,answer:o.answer};});},
   measure(n){return loopN(n,()=>{const [w,m]=pick(MEASURES);const others=shuffle(MEASURES.filter(x=>x[1]!==m)).slice(0,3).map(x=>x[1]);const o=makeOpts(m,others);return {stem:`一（ ）${w}`,options:o.options,answer:o.answer};});},
@@ -1032,7 +1032,7 @@ const GEN = {
   zhengti(n){return loopN(n,()=>{const ans=pick(ZT);const bad=['ba','ma','di','tu','ke','he','ji','qi','xi','du','na','lo'];const o=makeOpts(ans,shuffle(bad).slice(0,3));return {stem:'下面哪个是整体认读音节？',options:o.options,answer:o.answer};});},
   tone(n){return loopN(n,()=>{const grp=pick(TONE_GROUPS),[c,py]=pick(grp);const others=grp.filter(x=>x[1]!==py).map(x=>x[1]);const o=makeOpts(py,others);return {stem:`“${c}” 的正确拼音是？`,big:c,options:o.options,answer:o.answer};});},
   'üRule'(n){return loopN(n,()=>{const q=pick([{stem:'j 和 ü 相拼，正确写法是？',ans:'ju',wrongs:['jü','jv','jüe']},{stem:'q 和 ü 相拼，正确写法是？',ans:'qu',wrongs:['qü','qv','qüe']},{stem:'x 和 ü 相拼，正确写法是？',ans:'xu',wrongs:['xü','xv','xüe']},{stem:'y 和 ü 相拼，正确写法是？',ans:'yu',wrongs:['yü','yv','yüe']},{stem:'j q x y 见了 ü，要怎么做？',ans:'去掉两点',wrongs:['加上两点','保留两点不变','变成 u 还加两点']}]);const o=makeOpts(q.ans,q.wrongs);return {stem:q.stem,options:o.options,answer:o.answer,long:true};});},
-  pinyinMatch(n){return loopN(n,()=>{const [c,py]=pick(CHARS_UNIQ);const others=shuffle(CHARS_UNIQ.filter(x=>x[0]!==c)).slice(0,3).map(x=>x[0]);const o=makeOpts(c,others);return {stem:`读音 “${py}” 是哪个字？`,options:o.options,answer:o.answer};});},
+  pinyinMatch(n){return loopN(n,()=>{const [c,py]=pick(v34HanziPool(state.stage));const others=shuffle(v34HanziPool(state.stage).filter(x=>x[0]!==c)).slice(0,3).map(x=>x[0]);const o=makeOpts(c,others);return {stem:`读音 “${py}” 是哪个字？`,options:o.options,answer:o.answer};});},
   patternEmoji(n){return loopN(n,()=>{const p=pick([2,3]),unit=shuffle(PAT_EMOJI).slice(0,p),len=p*2,seq=[];for(let i=0;i<len;i++)seq.push(unit[i%p]);const ans=unit[len%p];const others=shuffle(PAT_EMOJI.filter(x=>x!==ans)).slice(0,3);const o=makeOpts(ans,others);return {stem:'找规律，下一个是什么？',big:seq.join(''),options:o.options,answer:o.answer};});},
   classify(n){return loopN(n,()=>{const q=pick(CLASSIFY_Q);const o=makeOpts(q.ans,q.wrongs);return {stem:'下面哪个和其他三个不是同一类？',options:o.options,answer:o.answer};});},
   sortNum(n){return loopN(n,()=>{const nums=[];while(nums.length<4){const x=ri(1,20);if(!nums.includes(x))nums.push(x);}const askMax=Math.random()<.5,ans=askMax?Math.max(...nums):Math.min(...nums);const o=makeOpts(ans,nums.filter(x=>x!==ans));return {stem:askMax?'下面哪个数最大？':'下面哪个数最小？',options:o.options,answer:o.answer};});},
@@ -1624,8 +1624,8 @@ function finishLesson(){
 }
 
 function renderCards(){
-  const cats=Object.keys(VOCAB).filter(k=>VOCAB[k]&&VOCAB[k].length);
-  if(!state.cardCat||!VOCAB[state.cardCat]) state.cardCat='fruit';
+  const cats=(typeof v34CardsForStage==='function'?v34CardsForStage(state.stage):Object.keys(VOCAB)).filter(k=>VOCAB[k]&&VOCAB[k].length);
+  if(!state.cardCat||!VOCAB[state.cardCat]||!cats.includes(state.cardCat)) state.cardCat=cats[0]||'fruit';
   const chips=cats.map(c=>`<button class="cchip ${state.cardCat===c?'on':''}" data-act="cardCat" data-v="${c}">${CAT_NAMES[c]||c}</button>`).join('');
   const list=VOCAB[state.cardCat]||[];
   const cards=list.map((x,i)=>`<div class="pcard" style="animation-delay:${Math.min(i*.02,.25)}s" data-act="cardSpeak" data-w="${x[0]}" data-zh="${PIC_ZH[x[0]]||''}"><span class="spk">🔊</span><span class="emo">${x[1]}</span><div class="w">${x[0]}</div><div class="zh">${PIC_ZH[x[0]]||''}</div></div>`).join('');
@@ -2066,8 +2066,10 @@ function efSpeakLines(lines, isEn){
 function renderMathFun(){
   const st = state.mathFun;
   const p = activeProfile(); const done = p.mathFun || [];
-  if(st.topic == null || !MATH_FUN[st.topic]){
-    const cards = MATH_FUN.map((T,i)=>`
+  const MF_STAGE={seed:['pattern','mfCount','mfClass'],middle:['pattern','mfCount','mfClass','queue','reason'],ready:['pattern','mfCount','mfClass','queue','balance','reason'],grade1:['pattern','mfCount','mfClass','queue','balance','reason']};
+  const mfAllow=MF_STAGE[state.stage]||MF_STAGE.ready;
+  if(st.topic == null || !MATH_FUN[st.topic] || !mfAllow.includes(MATH_FUN[st.topic].id)){
+    const cards = MATH_FUN.map((T,i)=>({T,i})).filter(x=>mfAllow.includes(x.T.id)).map(({T,i})=>`
       <div class="mf-topic" data-act="mfOpen" data-i="${i}">
         <div class="mf-ico" style="background:${T.color}1F;color:${T.color}">${T.icon}</div>
         <div class="mf-txt"><h4>${T.name} ${done.includes(T.id)?'<span class="mf-done">已掌握</span>':''}</h4><p>${T.tip}</p></div>
@@ -2076,7 +2078,7 @@ function renderMathFun(){
     app.innerHTML = topbar('#/home') + `
       <div class="module-hero" style="background:linear-gradient(135deg,#B58CFF,#8E5CF0)"><div class="mh-ico">🧠</div><div><h2>思维学堂</h2><p>看例题分步学思路 · 再自己做 3 道随堂小练（学而思思维风）</p></div></div>
       <div class="mf-list">${cards}</div>
-      <div class="note">🧠 参考学而思的思维训练方式：不直接给答案，而是带着孩子“读题 → 画一画 → 找方法 → 得答案”。已掌握 ${done.length}/${MATH_FUN.length} 个专题。</div>`;
+      <div class="note">🧠 参考学而思的思维训练方式：不直接给答案，而是带着孩子“读题 → 画一画 → 找方法 → 得答案”。已掌握 ${done.length}/${mfAllow.length} 个适合当前学段的专题（更多专题随学段解锁）。</div>`;
     return;
   }
   const T = MATH_FUN[st.topic];
@@ -2173,7 +2175,7 @@ function router(){
   const p=parseHash(), name=p[0]||'home';
   window.scrollTo(0,0);
   if(name==='poem' && p[1]){ renderPoemDetail(p[1]); return; }
-  const map={home:renderHome,map:renderMap,module:renderModule,play:renderPlay,poem:renderPoemHome,ai:renderAI,study:renderStudy,wrong:renderWrong,calendar:renderCalendar,poemReview:renderPoemReview,profiles:renderProfiles,reviewPlay:renderReviewSession,account:renderAccount,lessons:renderLessons,lesson:renderLesson,cards:renderCards,textbook:renderTextbook,poemAnim:renderPoemAnim,hanziFun:renderHanziFun,englishFun:renderEnglishFun,mathFun:renderMathFun};
+  const map={home:renderHome,map:renderMap,module:renderModule,play:renderPlay,poem:renderPoemHome,ai:renderAI,study:renderStudy,wrong:renderWrong,calendar:renderCalendar,poemReview:renderPoemReview,profiles:renderProfiles,reviewPlay:renderReviewSession,account:renderAccount,lessons:renderLessons,lesson:renderLesson,cards:renderCards,textbook:renderTextbook,poemAnim:renderPoemAnim,hanziFun:renderHanziCourseV34,hanziClassic:renderHanziFun,englishFun:renderEngCourseV34,englishClassic:renderEnglishFun,mathFun:renderMathFun};
   const fn=map[name];
   if(typeof fn==='function'){ fn(...p.slice(1)); } else { renderHome(); }
 }
@@ -2204,23 +2206,24 @@ function renderHome(){
       <div style="display:flex;gap:6px">${stageBtns}</div>
       <div style="font-size:12px;color:#8A99A8;margin-top:8px;font-weight:700;line-height:1.5">${st.desc}</div>
     </div>
+    ${v34DailyCard()}
     <div data-act="account" style="margin:8px 16px 0;background:${state.cloud&&state.cloud.access_token?'linear-gradient(135deg,#E7F8F1,#D8F3E7)':'#fff'};border-radius:16px;padding:11px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(46,120,180,.10);cursor:pointer;">
       <span style="font-size:20px">☁️</span><div style="flex:1;font-size:13.5px;font-weight:900;color:${state.cloud&&state.cloud.access_token?'#16803D':'#5A6B7D'}">${state.cloud&&state.cloud.access_token?('已登录 '+escapeHtml(state.cloud.user&&state.cloud.user.email||'')+' · 点此管理同步'):'未登录 · 点此登录，手机和网页记录同步'}</div><span style="color:#9AB0C2;font-size:20px;font-weight:900">›</span>
     </div>
     <div class="hero">
       <div>
         <h1>嘻哈游学乐园</h1>
-        <p>数学 · 英语 · 识字 · 拼音 · 逻辑 · 古诗<br>动画课堂 + 上海新教材同步 + 学习机同款思维题</p>
+        <p>数学 · 英语 · 识字 · 拼音 · 逻辑 · 古诗<br>动画课堂 + 教材单元融入各学科 + 每日打卡复习</p>
       </div>
       <div class="owl">🦉</div>
     </div>
     <div class="section-title">✨ 趣味学堂</div>
     <div class="grid trio">
       <div class="mcard mini" style="background:linear-gradient(135deg,#FF8AA0,#F5577A);animation-delay:.02s" data-act="hanziFun">
-        <div class="deco"></div><div class="badge">📖</div><h3>汉字乐园</h3><p>象形识字·描红·找字</p>
+        <div class="deco"></div><div class="badge">📖</div><h3>汉字乐园</h3><p>分级字库·拼音闯关·描红</p>
       </div>
       <div class="mcard mini" style="background:linear-gradient(135deg,#5ED6FF,#2F9BE8);animation-delay:.06s" data-act="engFun">
-        <div class="deco"></div><div class="badge">🔤</div><h3>英语乐园</h3><p>图卡·拼读·儿歌·对话</p>
+        <div class="deco"></div><div class="badge">🔤</div><h3>英语乐园</h3><p>四级分级·教材同步·图卡拼读</p>
       </div>
       <div class="mcard mini" style="background:linear-gradient(135deg,#B58CFF,#8E5CF0);animation-delay:.10s" data-act="mathFun">
         <div class="deco"></div><div class="badge">🧠</div><h3>思维学堂</h3><p>例题讲解·随堂小练</p>
@@ -2238,11 +2241,6 @@ function renderHome(){
         <div class="deco"></div><div class="deco2"></div>
         <div class="badge">🖼️</div>
         <div class="txt"><h3>图卡乐园</h3><p>看图认单词 · 点一点卡片会读哦</p></div>
-      </div>
-      <div class="mcard wide" style="background:linear-gradient(135deg,#27C4A0,#0E9F8E);animation-delay:.29s" data-act="textbook">
-        <div class="deco"></div><div class="deco2"></div>
-        <div class="badge">📘</div>
-        <div class="txt"><h3>上海新教材同步</h3><p>沪教版数学·英语 + 统编版语文 一年级上册</p></div>
       </div>
       <div class="mcard wide" style="background:linear-gradient(135deg,#FF8A5C,#E84A3A);animation-delay:.30s" data-act="poem">
         <div class="deco"></div><div class="deco2"></div>
@@ -2286,7 +2284,7 @@ function renderModule(id){
     </div>`).join('');
   const lcs=lessonsFor(m.id, state.stage);
   const subjName=m.name.replace('乐园','').replace('王国','').replace('汉字识字','汉字').replace('天地','拼音');
-  const extra=(m.id==='english'?`<div class="gitem" data-act="engFun"><div class="gi" style="background:#E3F6FF">🔤</div><div><h4>英语乐园</h4><p>单词大图卡 · 自然拼读 · 儿歌 · 情景对话</p></div><div class="arrow">›</div></div><div class="gitem" data-act="cards"><div class="gi" style="background:#E3F6FF">🖼️</div><div><h4>图卡乐园</h4><p>看图认单词 · 点卡片听发音</p></div><div class="arrow">›</div></div>`:'')+(m.id==='hanzi'?`<div class="gitem" data-act="hanziFun"><div class="gi" style="background:#FFE9EE">📖</div><div><h4>汉字乐园</h4><p>象形识字 · 描红笔顺 · 组词例句 · 找一找</p></div><div class="arrow">›</div></div>`:'')+((m.id==='logic'||m.id==='math')?`<div class="gitem" data-act="mathFun"><div class="gi" style="background:#F1EBFF">🧠</div><div><h4>思维学堂</h4><p>例题分步讲思路 + 随堂小练</p></div><div class="arrow">›</div></div>`:'')+(lcs.length?`<div class="gitem" data-act="lessons"><div class="gi" style="background:#FFEFE2">🎬</div><div><h4>动画课堂</h4><p>${lcs.length} 节动画课 · 看动画学${subjName}</p></div><div class="arrow">›</div></div>`:'');
+  const extra=(typeof v34ModuleExtra==='function'?v34ModuleExtra(m):'')+(m.id==='english'?`<div class="gitem" data-act="engFun"><div class="gi" style="background:#E3F6FF">🔤</div><div><h4>英语同步课程（四级分级）</h4><p>上海新教材单元 · 大图认词 · 听音选图 · 拼读 · 间隔复习</p></div><div class="arrow">›</div></div><div class="gitem" data-act="cards"><div class="gi" style="background:#E3F6FF">🖼️</div><div><h4>图卡乐园</h4><p>看图认单词 · 点卡片听发音</p></div><div class="arrow">›</div></div>`:'')+(m.id==='hanzi'?`<div class="gitem" data-act="hanziFun"><div class="gi" style="background:#FFE9EE">📖</div><div><h4>汉字同步课堂（分级字库）</h4><p>60→600 字分级 · 点读拼音 · 闯关复习 · 象形描红</p></div><div class="arrow">›</div></div>`:'')+((m.id==='logic'||m.id==='math')?`<div class="gitem" data-act="mathFun"><div class="gi" style="background:#F1EBFF">🧠</div><div><h4>思维学堂</h4><p>例题分步讲思路 + 随堂小练</p></div><div class="arrow">›</div></div>`:'')+(lcs.length?`<div class="gitem" data-act="lessons"><div class="gi" style="background:#FFEFE2">🎬</div><div><h4>动画课堂</h4><p>${lcs.length} 节动画课 · 看动画学${subjName}</p></div><div class="arrow">›</div></div>`:'');
   app.innerHTML = topbar('#/home') + `
     <div class="module-hero" style="background:linear-gradient(135deg,${m.grad[0]},${m.grad[1]})">
       <div class="mh-ico">${m.icon}</div>
@@ -2682,7 +2680,7 @@ Object.assign(GEN,{
 });
 
 /* ================= 古诗乐园视图 ================= */
-state.poemFilter = state.poemFilter || '全部';
+state.poemFilter = state.poemFilter || ((state.stage==='seed'||state.stage==='middle')?'启蒙':(state.stage==='grade1'?'一年级':'全部'));
 function savePoems(){ save(); }
 
 function renderPoemHome(){
@@ -3103,6 +3101,851 @@ async function checkOTA(manual){
 }
 
 initBank();
+/* ================= v3.4 分级课程数据（英语四级 + 汉字分级 + 学段词卡） =================
+   说明：本文件由 patch-v34.js 注入主 HTML，与主脚本同一作用域，可直接引用 CHARS/SH_UNITS 等。
+   英语一年级严格对标：沪教版（五四制）2024 英语一年级上册 Starter + U1-U10。
+   学前三级对标：叽里呱啦 / 洪恩英语启蒙路线 + 上海 1A 预备词汇，螺旋复现。 */
+
+const EN_CUR = {
+  seed: {
+    name: '启蒙班', age: '3-4岁 · 小班', icon: '🍼', color: '#38BDF8',
+    desc: '磨耳朵 · 听音认图 · 开口跟读，全部是最常见的身边词',
+    units: [
+      { id: 'se-greet', u: 'Unit 1', t: 'Hello 你好', icon: '👋',
+        say: 'Hello! Hi! Good morning! Bye-bye!',
+        tip: '见面挥挥手说 Hello，早上说 Good morning，睡觉前说 Good night。',
+        words: [['hello','👋','你好'],['hi','🙋','嗨'],['bye-bye','👋','再见'],['morning','🌅','早上'],['night','🌙','晚上'],['yes','✅','是'],['no','❌','不'],['thanks','🙏','谢谢']] },
+      { id: 'se-family', u: 'Unit 2', t: 'My Family 我的家', icon: '👨‍👩‍👧',
+        say: 'Mom, dad, baby. I love my family!',
+        tip: '跟着图片认识爸爸妈妈和爷爷奶奶，回家可以指着家人说一说。',
+        words: [['mom','👩','妈妈'],['dad','👨','爸爸'],['baby','👶','宝宝'],['grandma','👵','奶奶'],['grandpa','👴','爷爷'],['sister','👧','姐妹'],['brother','👦','兄弟'],['family','👨‍👩‍👧','家人']] },
+      { id: 'se-fruit', u: 'Unit 3', t: 'Yummy Fruit 水果', icon: '🍎',
+        say: 'Apple, banana, orange. Yummy, yummy!',
+        tip: '吃水果的时候说一说英文名字，记得大声跟读哦。',
+        words: [['apple','🍎','苹果'],['banana','🍌','香蕉'],['orange','🍊','橙子'],['grape','🍇','葡萄'],['pear','🍐','梨'],['watermelon','🍉','西瓜'],['peach','🍑','桃子'],['strawberry','🍓','草莓']] },
+      { id: 'se-animal', u: 'Unit 4', t: 'Cute Animals 小动物', icon: '🐱',
+        say: 'Cat, dog, duck, rabbit. So cute!',
+        tip: '学一学小猫小狗的叫声，再用英语说出它们的名字。',
+        words: [['cat','🐱','小猫'],['dog','🐶','小狗'],['duck','🦆','鸭子'],['rabbit','🐰','兔子'],['bird','🐦','小鸟'],['fish','🐟','小鱼'],['bear','🐻','小熊'],['panda','🐼','熊猫']] },
+      { id: 'se-color', u: 'Unit 5', t: 'Colors 颜色', icon: '🎨',
+        say: 'Red, blue, yellow, green. What color is it?',
+        tip: '在家里找一找红色和蓝色的东西，用英语说出颜色。',
+        words: [['red','🔴','红色'],['blue','🔵','蓝色'],['yellow','🟡','黄色'],['green','🟢','绿色'],['pink','🩷','粉色'],['purple','🟣','紫色'],['black','⚫','黑色'],['white','⚪','白色']] },
+      { id: 'se-body', u: 'Unit 6', t: 'My Body 我的身体', icon: '👀',
+        say: 'Eye, ear, nose, mouth. Touch your nose!',
+        tip: '我说你指：听到 eye 指眼睛，听到 nose 指鼻子，看谁指得快。',
+        words: [['eye','👁️','眼睛'],['ear','👂','耳朵'],['nose','👃','鼻子'],['mouth','👄','嘴巴'],['hand','✋','手'],['foot','🦶','脚'],['head','🧒','头'],['face','😊','脸']] },
+      { id: 'se-number', u: 'Unit 7', t: 'Numbers 1-5 数字', icon: '1️⃣',
+        say: 'One, two, three, four, five. Count with me!',
+        tip: '上楼梯、吃葡萄时都可以数一数：one two three four five。',
+        words: [['one','1️⃣','一'],['two','2️⃣','二'],['three','3️⃣','三'],['four','4️⃣','四'],['five','5️⃣','五']] },
+      { id: 'se-toy', u: 'Unit 8', t: 'Toys 玩具', icon: '🧸',
+        say: 'A ball, a doll, a teddy. Let us play!',
+        tip: '收拾玩具时，用英语说出每件玩具的名字。',
+        words: [['ball','⚽','球'],['doll','🪆','娃娃'],['teddy','🧸','泰迪熊'],['blocks','🧱','积木'],['car','🚗','小汽车'],['kite','🪁','风筝'],['robot','🤖','机器人'],['balloon','🎈','气球']] }
+    ]
+  },
+
+  middle: {
+    name: '中班', age: '4-5岁', icon: '🧸', color: '#22C55E',
+    desc: '主题词汇扩充到 100 词 · 看图选词 · 字母启蒙',
+    units: [
+      { id: 'mi-number', u: 'Unit 1', t: 'Numbers 6-10 数字', icon: '🔢',
+        say: 'Six, seven, eight, nine, ten. How many?',
+        tip: '从 1 数到 10，再倒着数一遍，数字就记牢啦。',
+        words: [['six','6️⃣','六'],['seven','7️⃣','七'],['eight','8️⃣','八'],['nine','9️⃣','九'],['ten','🔟','十'],['one','1️⃣','一'],['two','2️⃣','二'],['three','3️⃣','三'],['four','4️⃣','四'],['five','5️⃣','五']] },
+      { id: 'mi-food', u: 'Unit 2', t: 'Food & Drinks 食物', icon: '🍞',
+        say: 'Bread and milk, please. I am hungry!',
+        tip: '三餐时认一认 bread、egg、rice，喝牛奶时说 milk。',
+        words: [['bread','🍞','面包'],['milk','🥛','牛奶'],['egg','🥚','鸡蛋'],['rice','🍚','米饭'],['cake','🍰','蛋糕'],['juice','🧃','果汁'],['water','💧','水'],['cookie','🍪','饼干']] },
+      { id: 'mi-school', u: 'Unit 3', t: 'At School 文具', icon: '✏️',
+        say: 'This is my pencil and my ruler.',
+        tip: '打开铅笔盒，一样一样说出文具的英文名字。',
+        words: [['book','📖','书'],['pen','🖊️','钢笔'],['pencil','✏️','铅笔'],['ruler','📏','尺子'],['eraser','🧽','橡皮'],['bag','🎒','书包'],['crayon','🖍️','蜡笔'],['scissors','✂️','剪刀']] },
+      { id: 'mi-transport', u: 'Unit 4', t: 'Transport 交通工具', icon: '🚌',
+        say: 'The bus is coming. I go by car.',
+        tip: '出门时观察马路上的车，说一说 car、bus、bike。',
+        words: [['car','🚗','小汽车'],['bus','🚌','公共汽车'],['bike','🚲','自行车'],['plane','✈️','飞机'],['train','🚆','火车'],['boat','⛵','小船'],['taxi','🚕','出租车'],['ship','🚢','轮船']] },
+      { id: 'mi-clothes', u: 'Unit 5', t: 'My Clothes 衣物', icon: '👕',
+        say: 'I put on my shirt and shoes.',
+        tip: '穿衣服时认一认 shirt、shoes、coat，自己穿衣服更能干。',
+        words: [['hat','🎩','帽子'],['cap','🧢','鸭舌帽'],['shirt','👕','衬衫'],['dress','👗','连衣裙'],['shoes','👟','鞋子'],['socks','🧦','袜子'],['coat','🧥','外套'],['shorts','🩳','短裤']] },
+      { id: 'mi-animal2', u: 'Unit 6', t: 'More Animals 更多动物', icon: '🦁',
+        say: 'The lion is big. The frog can jump.',
+        tip: '逛动物园时找一找 monkey、elephant、tiger，学它们的动作。',
+        words: [['monkey','🐵','猴子'],['elephant','🐘','大象'],['tiger','🐯','老虎'],['lion','🦁','狮子'],['frog','🐸','青蛙'],['snake','🐍','蛇'],['turtle','🐢','乌龟'],['chicken','🐤','小鸡']] },
+      { id: 'mi-nature', u: 'Unit 7', t: 'Nature 大自然', icon: '🌳',
+        say: 'The sun is hot. The moon is up.',
+        tip: '晴天看 sun，晚上找 moon 和 star，下雨时观察 rain。',
+        words: [['sun','☀️','太阳'],['moon','🌙','月亮'],['star','⭐','星星'],['cloud','☁️','云'],['rain','🌧️','雨'],['snow','❄️','雪'],['tree','🌳','树'],['flower','🌸','花']] },
+      { id: 'mi-actions', u: 'Unit 8', t: 'Actions 动作', icon: '🏃',
+        say: 'I can run. I can jump. Let us sing and dance!',
+        tip: '边做动作边说英语：run 跑一跑，jump 跳一跳，swim 做游泳动作。',
+        words: [['run','🏃','跑'],['walk','🚶','走'],['jump','🤸','跳'],['swim','🏊','游泳'],['sing','🎤','唱歌'],['dance','💃','跳舞'],['eat','🍽️','吃'],['drink','🥤','喝']] },
+      { id: 'mi-home', u: 'Unit 9', t: 'My Home 我的家', icon: '🏠',
+        say: 'This is my room. My bed is big.',
+        tip: '在家里走一圈，用英语说出 door、table、bed、window。',
+        words: [['house','🏠','房子'],['room','🚪','房间'],['door','🚪','门'],['table','🪑','桌子'],['bed','🛏️','床'],['sofa','🛋️','沙发'],['lamp','💡','台灯'],['window','🪟','窗户']] },
+      { id: 'mi-weather', u: 'Unit 10', t: 'Weather 天气', icon: '🌦️',
+        say: 'It is sunny today. It is warm.',
+        tip: '每天出门前看看天气，用 sunny、rainy、windy 说一句话。',
+        words: [['sunny','☀️','晴朗的'],['rainy','🌧️','下雨的'],['cloudy','☁️','多云的'],['windy','🌬️','刮风的'],['snowy','❄️','下雪的'],['hot','🥵','热的'],['cold','🥶','冷的'],['warm','🌤️','暖和的']] }
+    ]
+  },
+
+  ready: {
+    name: '大班', age: '5-6岁 · 幼小衔接', icon: '🎒', color: '#8E5CF0',
+    desc: '对接上海一年级教材 · 10 大主题 · 句型开口 + 自然拼读',
+    units: [
+      { id: 're-greet', u: 'Unit 1', t: 'Greetings 问候礼仪', icon: '🌅',
+        say: 'Good morning! How are you? I am fine, thank you.',
+        tip: '对标上海 1A Unit 1：会用早中晚问候，会回答 How are you。',
+        words: [['good morning','🌅','早上好'],['good afternoon','☀️','下午好'],['good evening','🌆','傍晚好'],['good night','🌙','晚安'],['hello','👋','你好'],['goodbye','👋','再见'],['fine','😊','很好'],['thank you','🙏','谢谢你']] },
+      { id: 're-friend', u: 'Unit 2', t: 'New Friends 新朋友', icon: '🤝',
+        say: 'My name is Lily. Nice to meet you. Welcome to China!',
+        tip: '对标上海 1A Unit 2：会介绍自己的名字，会说欢迎和见到你很高兴。',
+        words: [['friend','🧑‍🤝‍🧑','朋友'],['name','🏷️','名字'],['welcome','🤗','欢迎'],['meet','🤝','见面'],['new','✨','新的'],['China','🇨🇳','中国'],['nice','😊','美好的'],['my','🙋','我的']] },
+      { id: 're-bag', u: 'Unit 3', t: 'My Schoolbag 我的书包', icon: '🎒',
+        say: 'Pack my schoolbag. I have a pencil and a ruler.',
+        tip: '对标上海 1A Unit 3：会说书包里的文具，会用 I have… 说句子。',
+        words: [['schoolbag','🎒','书包'],['book','📖','书'],['pencil','✏️','铅笔'],['ruler','📏','尺子'],['eraser','🧽','橡皮'],['pencil case','👝','笔袋'],['pen','🖊️','钢笔'],['notebook','📓','笔记本'],['crayon','🖍️','蜡笔']] },
+      { id: 're-class', u: 'Unit 4', t: 'My Classroom 我的教室', icon: '🏫',
+        say: 'Clean our classroom. Open the door, please.',
+        tip: '对标上海 1A Unit 4：认识教室物品，会说简单的值日指令。',
+        words: [['classroom','🏫','教室'],['blackboard','📋','黑板'],['desk','🪑','书桌'],['chair','💺','椅子'],['door','🚪','门'],['window','🪟','窗户'],['floor','🟫','地板'],['clean','🧹','打扫']] },
+      { id: 're-face', u: 'Unit 5', t: 'Lovely Face 可爱的脸', icon: '😊',
+        say: 'This is my face. I have two big eyes and a small nose.',
+        tip: '对标上海 1A Unit 5：会说五官，会用 big/small 描述。',
+        words: [['face','😊','脸'],['eye','👁️','眼睛'],['ear','👂','耳朵'],['nose','👃','鼻子'],['mouth','👄','嘴巴'],['hand','✋','手'],['arm','💪','手臂'],['leg','🦵','腿'],['tooth','🦷','牙齿'],['hair','💇','头发']] },
+      { id: 're-family', u: 'Unit 6', t: 'My Family 我的家庭', icon: '👨‍👩‍👧‍👦',
+        say: 'This is my mum. This is my dad. I love my family.',
+        tip: '对标上海 1A Unit 6：会介绍家庭成员，会说 This is my…',
+        words: [['father','👨','父亲'],['mother','👩','母亲'],['brother','👦','哥哥弟弟'],['sister','👧','姐姐妹妹'],['grandpa','👴','爷爷外公'],['grandma','👵','奶奶外婆'],['uncle','👨‍🦱','叔叔舅舅'],['aunt','👩‍🦰','阿姨姑姑'],['cousin','🧒','表兄弟姐妹']] },
+      { id: 're-animal', u: 'Unit 7', t: 'Animals 动物世界', icon: '🦒',
+        say: 'I like pandas. They are cute. The giraffe is tall.',
+        tip: '对标上海 1A Unit 7：农场和动物园动物一起认，会说 I like…',
+        words: [['cow','🐮','奶牛'],['pig','🐷','猪'],['horse','🐴','马'],['sheep','🐑','绵羊'],['duck','🦆','鸭子'],['chicken','🐔','鸡'],['lion','🦁','狮子'],['tiger','🐯','老虎'],['elephant','🐘','大象'],['giraffe','🦒','长颈鹿']] },
+      { id: 're-can', u: 'Unit 8', t: 'I Can Do It 我能行', icon: '💪',
+        say: 'Have a go! I can run fast. Can you swim?',
+        tip: '对标上海 1A Unit 8-9：用 I can… 说自己会做的事。',
+        words: [['run','🏃','跑'],['jump','🤸','跳'],['swim','🏊','游泳'],['sing','🎤','唱歌'],['dance','💃','跳舞'],['draw','🎨','画画'],['read','📖','读书'],['write','✍️','写字'],['can','💪','能够'],['fast','⚡','快地']] },
+      { id: 're-feel', u: 'Unit 9', t: 'Feelings & Food 心情与食物', icon: '😋',
+        say: 'How do you feel? I am hungry. I want some rice.',
+        tip: '对标上海 1A Unit 9：认识心情，饿了渴了会用英语表达。',
+        words: [['happy','😄','开心的'],['sad','😢','难过的'],['angry','😠','生气的'],['tired','😴','疲倦的'],['hungry','🍽️','饿的'],['thirsty','🥤','渴的'],['rice','🍚','米饭'],['fish','🐟','鱼'],['soup','🍲','汤'],['meat','🍖','肉']] },
+      { id: 're-number', u: 'Unit 10', t: 'Numbers 11-20 数字', icon: '🔟',
+        say: 'How many? Eleven, twelve… twenty!',
+        tip: '对标上海 1A Unit 10：在 1-10 基础上认识 11-20，会问 How many。',
+        words: [['eleven','11','十一'],['twelve','12','十二'],['thirteen','13','十三'],['fourteen','14','十四'],['fifteen','15','十五'],['sixteen','16','十六'],['seventeen','17','十七'],['eighteen','18','十八'],['nineteen','19','十九'],['twenty','20','二十']] }
+    ]
+  },
+
+  grade1: {
+    name: '一年级', age: '6-7岁 · 上海新教材', icon: '📚', color: '#F5577A',
+    desc: '沪教版（五四制）2024 英语一上 · Starter + Unit 1-10 同步',
+    units: [
+      { id: 'g1-u1', u: 'Unit 1', t: 'Greetings 问候', icon: '👋',
+        say: 'Good morning. Good afternoon. Good evening. How are you? I am fine. Thank you.',
+        tip: '教材 U1：morning / afternoon / evening 三个时段问候；会用 How are you? 问候并回答。',
+        words: [['morning','🌅','早晨'],['afternoon','☀️','下午'],['evening','🌆','傍晚'],['hello','👋','你好'],['hi','🙋','嗨'],['goodbye','👋','再见'],['fine','😊','健康的'],['thanks','🙏','谢谢']] },
+      { id: 'g1-u2', u: 'Unit 2', t: 'New Friends 新朋友', icon: '🤝',
+        say: 'Hello! My name is Tom. Nice to meet you. Welcome to China.',
+        tip: '教材 U2：介绍名字 My name is…；Nice to meet you. / Welcome to China.',
+        words: [['friend','🧑‍🤝‍🧑','朋友'],['name','🏷️','名字'],['welcome','🤗','欢迎'],['meet','🤝','遇见'],['new','✨','新的'],['my','🙋','我的'],['China','🇨🇳','中国'],['nice','😊','令人愉快的']] },
+      { id: 'g1-u3', u: 'Unit 3', t: 'My Schoolbag 我的书包', icon: '🎒',
+        say: 'Pack my schoolbag. A book, a pencil, a ruler and an eraser.',
+        tip: '教材 U3：书包文具词；注意 an eraser、a pencil case 的冠词用法。',
+        words: [['pack','🎒','收拾打包'],['schoolbag','🎒','书包'],['book','📖','书'],['pencil','✏️','铅笔'],['ruler','📏','尺子'],['eraser','🧽','橡皮'],['pencil case','👝','笔袋'],['pen','🖊️','钢笔']] },
+      { id: 'g1-u4', u: 'Unit 4', t: 'My Classroom 我的教室', icon: '🏫',
+        say: 'Clean our classroom. Clean the blackboard and the floor.',
+        tip: '教材 U4：教室物品与值日表达；on duty 表示值日。',
+        words: [['classroom','🏫','教室'],['clean','🧹','打扫'],['desk','🪑','书桌'],['door','🚪','门'],['chair','💺','椅子'],['blackboard','📋','黑板'],['floor','🟫','地板'],['window','🪟','窗户'],['on duty','🧑‍💼','值日']] },
+      { id: 'g1-u5', u: 'Unit 5', t: 'Lovely Faces 可爱的脸', icon: '👀',
+        say: 'Look! An eye, two eyes. A red nose and a cute face.',
+        tip: '教材 U5：五官与单复数 an eye / two eyes；会用 big、small、cute 描述。',
+        words: [['face','😊','脸'],['eye','👁️','眼睛'],['ear','👂','耳朵'],['nose','👃','鼻子'],['mouth','👄','嘴巴'],['big','🐘','大的'],['small','🐭','小的'],['cute','🐰','可爱的'],['funny','🤡','滑稽的']] },
+      { id: 'g1-u6', u: 'Unit 6', t: 'My Family 我的家人', icon: '👨‍👩‍👧',
+        say: 'This is my mum. This is my dad. We are a happy family.',
+        tip: '教材 U6：家庭成员；This is… 用来介绍身边的人。',
+        words: [['family','👨‍👩‍👧','家庭'],['mum','👩','妈妈'],['dad','👨','爸爸'],['brother','👦','哥哥弟弟'],['sister','👧','姐姐妹妹'],['me','🧒','我'],['happy','😄','幸福的']] },
+      { id: 'g1-u7', u: 'Unit 7', t: 'Animals I Like 我喜欢的动物', icon: '🐼',
+        say: 'I like the panda. It is cute. The tiger is cool!',
+        tip: '教材 U7（Animals in our lives）：常见动物；表达喜好 I like…',
+        words: [['animal','🐾','动物'],['bird','🐦','鸟'],['rabbit','🐰','兔子'],['tiger','🐯','老虎'],['monkey','🐵','猴子'],['panda','🐼','熊猫'],['elephant','🐘','大象'],['lion','🦁','狮子'],['cool','😎','酷的']] },
+      { id: 'g1-u8', u: 'Unit 8', t: 'Have a Go! 试一试', icon: '🕊️',
+        say: 'The bird can fly. Fly away and come back. Have a go!',
+        tip: '教材 U8：动作与 fly away / come back；鼓励孩子大胆尝试 Have a go!',
+        words: [['bird','🐦','鸟'],['fly','🕊️','飞'],['away','💨','离开'],['come back','🔙','回来'],['fast','⚡','快'],['run','🏃','跑'],['jump','🤸','跳'],['swim','🏊','游泳']] },
+      { id: 'g1-u9', u: 'Unit 9', t: 'Feelings 心情', icon: '😋',
+        say: 'How do you feel? I am hungry. I want some bread.',
+        tip: '教材 U9：情绪与需求表达；I am + 心情形容词，I want… 表达想要。',
+        words: [['happy','😊','开心的'],['sad','😢','伤心的'],['angry','😠','生气的'],['tired','😴','疲劳的'],['hungry','🍽️','饥饿的'],['thirsty','🥤','口渴的'],['want','🙋','想要']] },
+      { id: 'g1-u10', u: 'Unit 10', t: 'Fun Numbers 有趣的数字', icon: '🔢',
+        say: 'How many? One, two, three, four, five!',
+        tip: '教材 U10：数字 1-5 为核心并扩展到 10；How many…? 询问数量。',
+        words: [['one','1️⃣','一'],['two','2️⃣','二'],['three','3️⃣','三'],['four','4️⃣','四'],['five','5️⃣','五'],['six','6️⃣','六'],['seven','7️⃣','七'],['eight','8️⃣','八'],['nine','9️⃣','九'],['ten','🔟','十']] }
+    ]
+  }
+};
+
+/* 汉字分级字库：从主字库 CHARS（约2500常用字，顺序与统编一上识字表高度吻合）按学段截取，去重 */
+const HANZI_STAGE_CONF = [
+  { id: 'seed',   name: '启蒙', icon: '🍼', count: 60,  chunk: 10, desc: '启蒙前 60 个高频象形/数字/人体字，听音指认' },
+  { id: 'middle', name: '中班', icon: '🧸', count: 160, chunk: 12, desc: '中班累计 160 字，覆盖常用自然、生活字' },
+  { id: 'ready',  name: '大班', icon: '🎒', count: 320, chunk: 12, desc: '幼小衔接 320 字，对接一年级识字表' },
+  { id: 'grade1', name: '一年级', icon: '📚', count: 600, chunk: 12, desc: '一年级 600 常用字（含统编教材识字表 280 字），大量认读' }
+];
+function v34HanziPool(stage){
+  const conf = HANZI_STAGE_CONF.find(x=>x.id===stage) || HANZI_STAGE_CONF[2];
+  const seen = new Set(); const out = [];
+  for(const x of (typeof CHARS!=='undefined'?CHARS:[])){
+    const c = Array.isArray(x)?x[0]:x; const py = Array.isArray(x)?x[1]:'';
+    if(!c || seen.has(c)) continue;
+    seen.add(c); out.push([c, py||'']);
+    if(out.length >= conf.count) break;
+  }
+  return out;
+}
+function v34HanziChunks(stage){
+  const conf = HANZI_STAGE_CONF.find(x=>x.id===stage) || HANZI_STAGE_CONF[2];
+  const pool = v34HanziPool(stage); const chunks = [];
+  for(let i=0;i<pool.length;i+=conf.chunk){
+    chunks.push({ id:'hz-'+stage+'-'+(chunks.length+1), idx:chunks.length, chars:pool.slice(i,i+conf.chunk) });
+  }
+  return chunks;
+}
+
+/* 图卡乐园按学段开放分类（由具体到抽象，逐级扩充） */
+const CARD_STAGE_CATS = {
+  seed:   ['fruit','animal','color','body','toys'],
+  middle: ['fruit','animal','color','body','food','school','transport','family','clothes','toys'],
+  ready:  ['fruit','animal','color','body','food','school','transport','family','clothes','nature','actions','home','weather','feelings','toys'],
+  grade1: null /* 全部开放 */
+};
+function v34CardsForStage(stage){
+  const allow = CARD_STAGE_CATS[stage];
+  const all = Object.keys(VOCAB).filter(k=>VOCAB[k]&&VOCAB[k].length);
+  if(!allow) return all;
+  return allow.filter(k=>all.includes(k));
+}
+
+/* 学科模块页内的“教材同步单元”区（把原独立教材页 SH_UNITS 拆进各学科，不再做单独入口） */
+function v34UnitButtons(acts){
+  return (acts||[]).map(a=>{
+    const attr = a.act==='play'
+      ? `data-act="play" data-m="${a.m||''}" data-g="${a.g||''}"`
+      : a.act==='goto'
+        ? `data-act="goto" data-hash="${a.hash||''}"`
+        : `data-act="${a.act}" data-id="${a.id||''}"`;
+    return `<button class="lbtn" style="padding:7px 11px;font-size:12.5px;margin:3px 4px 0 0" ${attr}>${a.t}</button>`;
+  }).join('');
+}
+function v34ModuleExtra(m){
+  try{
+    if(m.id==='math' && typeof SH_UNITS!=='undefined'){
+      const s = SH_UNITS.find(x=>x.sub.indexOf('数学')===0); if(!s) return '';
+      const rows = s.units.map(u=>`<div style="padding:9px 0;border-bottom:1px dashed #E3EDF5"><div style="font-size:13.5px;font-weight:900;color:#243B53">${u.u}</div><div style="font-size:12px;color:#7A8B9C;font-weight:600;margin:3px 0 5px;line-height:1.5">${u.d}</div><div>${v34UnitButtons(u.acts)}</div></div>`).join('');
+      return `<div class="v34-coursebox" style="margin:12px 14px 4px;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 6px 16px rgba(46,120,180,.10)"><div style="font-size:15px;font-weight:900;color:#E07B00;margin-bottom:4px">📘 上海教材同步 · 数学一上（沪教五四制 2024）</div><div style="font-size:12px;color:#8A99A8;font-weight:700;margin-bottom:6px">教材单元已融入数学学科，点按钮直接练对应知识点</div>${rows}</div>`;
+    }
+    if(m.id==='hanzi' && typeof SH_UNITS!=='undefined'){
+      const s = SH_UNITS.find(x=>x.sub.indexOf('语文')===0); if(!s) return '';
+      const rows = s.units.map(u=>`<div style="padding:9px 0;border-bottom:1px dashed #F3D9E0"><div style="font-size:13.5px;font-weight:900;color:#243B53">${u.u}</div><div style="font-size:12px;color:#7A8B9C;font-weight:600;margin:3px 0 5px;line-height:1.5">${u.d}</div><div>${v34UnitButtons(u.acts)}</div></div>`).join('');
+      return `<div class="v34-coursebox" style="margin:12px 14px 4px;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 6px 16px rgba(214,64,102,.10)"><div style="font-size:15px;font-weight:900;color:#D64066;margin-bottom:4px">📖 上海教材同步 · 语文一上（统编版 2024）</div><div style="font-size:12px;color:#8A99A8;font-weight:700;margin-bottom:6px">识字、拼音、课文古诗单元已融入语文学科，点按钮直接练</div>${rows}</div>`;
+    }
+  }catch(e){ try{ console.error('v34ModuleExtra', e); }catch(_){} }
+  return '';
+}
+
+/* ================= v3.4 分级课程视图 + 复习机制 + 每日打卡（注入主脚本同作用域） ================= */
+/* ---------- 小工具（v34 前缀，避免与主脚本重名） ---------- */
+const V34_DAY = 86400000;
+const REVIEW_GAPS = [0,1,2,4,7,15]; /* 间隔复习：当天/次日/2/4/7/15 天 */
+function v34DateKey(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function v34Prof(){ return activeProfile(); }
+function v34Stage(){ return state.stage || 'ready'; }
+function v34StageSet(v){
+  state.stage=v; try{ activeProfile().stage=v; }catch(e){}
+  try{ persistProfiles(); }catch(e){}
+  state.ec=state.ec||{}; state.ec.u=0; state.ec.view='units'; state.ec.q=null;
+  state.hc=state.hc||{}; state.hc.u=0; state.hc.view='units'; state.hc.q=null;
+}
+function v34DueCount(prog){
+  const now=Date.now(); let n=0;
+  for(const k in (prog||{})){ const x=prog[k]; if(x && x.due && x.due<=now) n++; }
+  return n;
+}
+function v34WrongCount(book){ return Object.keys(book||{}).length; }
+/* 与全局 topbar 同样式，但返回键走自定义动作（避免单元页顶栏返回卡在同一视图） */
+function v34TopBar(backAct){
+  return `<div class="topbar"><button class="icon-btn" data-act="${backAct}" aria-label="返回">‹</button>
+    <div class="star-pill" id="starPill"><span class="s-ico">⭐</span><span id="starNum">${state.stars}</span></div></div>`;
+}
+
+/* ---------- 注入样式 ---------- */
+try{
+  const css = `
+  .v34-stage-tabs{display:flex;gap:6px;padding:0 14px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .v34-stage-tabs button{flex:1;min-width:74px;border:none;border-radius:14px;padding:9px 6px;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;background:#F2F8FD;color:#4A6076;box-shadow:0 3px 0 #D6E6F2;white-space:nowrap}
+  .v34-stage-tabs button.on{color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .v34-path{display:flex;flex-direction:column;gap:10px;padding:2px 14px 14px}
+  .v34-unit{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:13px 15px;box-shadow:0 6px 16px rgba(46,120,180,.10);cursor:pointer;border:2px solid transparent;transition:transform .12s}
+  .v34-unit:active{transform:scale(.98)}
+  .v34-unit.done{border-color:#BFEBD8;background:linear-gradient(135deg,#F4FDF9,#fff)}
+  .v34-uico{width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:27px}
+  .v34-umain{flex:1;min-width:0}.v34-umain h4{margin:0;font-size:15.5px;font-weight:900;color:#22384F}.v34-umain p{margin:3px 0 0;font-size:12.5px;color:#7A8B9C;font-weight:700;line-height:1.45}
+  .v34-uright{text-align:center;flex:0 0 auto}.v34-ustar{font-size:13px;font-weight:900;color:#F5A623}.v34-arrow{color:#B7C6D4;font-size:24px;font-weight:900;line-height:1}
+  .v34-review{margin:4px 14px 12px;background:linear-gradient(135deg,#FFF7E8,#FFEFD2);border-radius:18px;padding:13px 15px;box-shadow:0 6px 16px rgba(224,138,0,.12)}
+  .v34-review h4{margin:0 0 8px;font-size:15px;font-weight:900;color:#9A5B00}
+  .v34-rrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#8A5A12;font-weight:800;margin-bottom:9px}
+  .v34-rrow b{color:#E07B00;font-size:15px}
+  .v34-rbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .v34-rbtns .lbtn{margin:0}
+  .v34-progress{margin:0 14px 12px;background:#fff;border-radius:16px;padding:11px 15px;box-shadow:0 5px 14px rgba(46,120,180,.09)}
+  .v34-pbar{height:12px;border-radius:99px;background:#EAF2F9;overflow:hidden;margin-top:7px}.v34-pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5ED6FF,#2F9BE8);transition:width .4s}
+  .v34-sentence{background:linear-gradient(135deg,#EAF6FF,#F7FBFF);border:2px dashed #9FD4F5;border-radius:16px;padding:13px 15px;margin:0 14px 12px;cursor:pointer}
+  .v34-sentence .en{font-size:17px;font-weight:900;color:#16507F;line-height:1.5}.v34-sentence .zh{font-size:12.5px;color:#6E8499;font-weight:700;margin-top:5px}
+  .v34-practice{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px 12px}
+  .v34-practice .lbtn{margin:0;padding:13px 8px;font-size:14px}
+  .v34-quiz{padding:10px 14px 24px;max-width:680px;margin:0 auto}
+  .v34-qtop{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+  .v34-qbar{flex:1;min-width:0;height:12px;border-radius:99px;background:#E7F0F8;overflow:hidden}.v34-qbar i{display:block;height:100%;background:linear-gradient(90deg,#FFD23F,#FF9F43);transition:width .3s}
+  .v34-qidx{font-size:13px;font-weight:900;color:#5A6B7D;white-space:nowrap}
+  .v34-qcard{background:#fff;border-radius:22px;padding:22px 18px;box-shadow:0 10px 26px rgba(46,120,180,.13);text-align:center}
+  .v34-bigspeaker{width:108px;height:108px;border-radius:50%;border:none;margin:6px auto 14px;display:flex;align-items:center;justify-content:center;font-size:52px;cursor:pointer;background:linear-gradient(135deg,#5ED6FF,#2F9BE8);box-shadow:0 8px 0 #1E78BD;color:#fff;animation:v34pulse 1.6s infinite}
+  @keyframes v34pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .v34-bigemo{font-size:84px;line-height:1.1;margin:4px 0 8px}
+  .v34-qword{font-size:30px;font-weight:900;color:#22384F;letter-spacing:2px;margin-bottom:4px}
+  .v34-qzh{font-size:14px;color:#7A8B9C;font-weight:800;margin-bottom:14px}
+  .v34-opts{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:8px}
+  .v34-opts.cols1{grid-template-columns:1fr}
+  .v34-opt{border:none;border-radius:17px;padding:14px 10px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:inherit;font-size:19px;font-weight:900;color:#22384F;background:#F1F7FC;box-shadow:0 4px 0 #D3E4F1;cursor:pointer;line-height:1.25}
+  .v34-opt .oe{font-size:44px;line-height:1}
+  .v34-opt:active{transform:translateY(2px);box-shadow:0 2px 0 #D3E4F1}
+  .v34-opt.correct{background:#DDF8EA;color:#12805C;box-shadow:0 4px 0 #9FE6C8}
+  .v34-opt.wrong{background:#FDE6E6;color:#D04545;box-shadow:0 4px 0 #F3B9B9}
+  .v34-opt:disabled{cursor:default}
+  .v34-feedback{margin-top:14px;border-radius:14px;padding:11px 14px;font-size:14px;font-weight:800;line-height:1.55;text-align:left}
+  .v34-feedback.ok{background:#E7FAF1;color:#0E7A55}.v34-feedback.no{background:#FDEEEE;color:#C23B3B}
+  .v34-next{width:100%;margin-top:12px;padding:14px;font-size:16px}
+  .v34-result{text-align:center;padding:26px 18px}
+  .v34-result .score{font-size:46px;font-weight:900;color:#F5A623;margin:8px 0}
+  .v34-rbtns2{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .hc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 14px 14px}
+  .hc-card{background:#fff;border-radius:16px;padding:12px 4px 10px;text-align:center;box-shadow:0 5px 13px rgba(214,64,102,.10);cursor:pointer;border:2px solid transparent}
+  .hc-card:active{transform:scale(.95)}.hc-card.learned{border-color:#F7C6D2;background:#FFF7F9}
+  .hc-char{font-size:34px;font-weight:900;color:#22384F;line-height:1.15;font-family:"KaiTi","STKaiti","Kaiti SC",serif}
+  .hc-py{font-size:12.5px;color:#D64066;font-weight:900;margin-top:3px}
+  .v34-daily{margin:8px 16px 0;background:#fff;border-radius:18px;padding:13px 16px;box-shadow:0 5px 14px rgba(46,120,180,.12)}
+  .v34-dtop{display:flex;align-items:center;gap:10px}
+  .v34-dico{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#FFD23F,#FF9F43);display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 42px}
+  .v34-dmain{flex:1;min-width:0}.v34-dmain h4{margin:0;font-size:14.5px;font-weight:900;color:#243B53}
+  .v34-dmain .sub{font-size:12px;color:#8A99A8;font-weight:700;margin-top:2px}
+  .v34-dmin{font-size:15px;font-weight:900;color:#E07B00;white-space:nowrap}
+  .v34-dbar{height:11px;border-radius:99px;background:#EEF4FA;overflow:hidden;margin-top:9px}.v34-dbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FFD23F,#FF8A29);transition:width .5s}
+  .v34-dgoals{display:flex;gap:6px;margin-top:10px}.v34-dgoals button{flex:1;border:2px solid #E1ECF5;background:#F7FBFE;border-radius:12px;padding:7px 0;font-family:inherit;font-size:12.5px;font-weight:900;color:#5A6B7D;cursor:pointer}
+  .v34-dgoals button.on{border-color:#FF9F43;background:#FFF3E2;color:#D97400}
+  .v34-dweek{display:flex;gap:6px;margin-top:10px}.v34-dweek span{flex:1;text-align:center;font-size:11px;font-weight:800;color:#9AAABB}.v34-dweek i{display:flex;align-items:center;justify-content:center;height:30px;border-radius:10px;background:#F1F6FB;font-style:normal;font-size:14px;margin-bottom:3px}
+  .v34-dweek i.hit{background:#DDF8EA}.v34-dweek i.today{border:2px solid #FFB454;color:#E07B00}
+  .v34-classic{margin:0 14px 16px}
+  .module-hero>div:not(.mh-ico){min-width:0;flex:1 1 auto}
+  .module-hero p{overflow-wrap:break-word;word-break:break-word}
+  .v34-qtop .icon-btn{flex:0 0 46px}
+  .v34-dweek i.today{color:#E07B00}
+  @media (min-width:760px){.v34-opts{grid-template-columns:repeat(4,1fr)}.hc-grid{grid-template-columns:repeat(6,1fr)}.v34-practice{grid-template-columns:repeat(4,1fr)}.v34-path{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:start}.v34-quiz{max-width:760px}}
+  `;
+  const stEl=document.createElement('style'); stEl.setAttribute('data-v34','1'); stEl.textContent=css; document.head.appendChild(stEl);
+}catch(e){}
+
+/* ================= 每日学习时长打卡 ================= */
+function v34TodaySec(){ const p=v34Prof(); p.studyLog=p.studyLog||{}; return p.studyLog[v34DateKey()]||0; }
+function v34Streak(){
+  const p=v34Prof(); const ck=p.checkins||{}; let n=0; const d=new Date();
+  if(!ck[v34DateKey(d)]) d.setDate(d.getDate()-1);
+  while(ck[v34DateKey(d)]){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function v34DailyCard(){
+  const p=v34Prof(); const goal=p.dailyGoalMin||15; const sec=v34TodaySec();
+  const min=Math.floor(sec/60); const pct=Math.min(100,Math.round(sec/(goal*60)*100));
+  const hit=sec>=goal*60; const streak=v34Streak();
+  const goals=[10,15,20,30].map(g=>`<button data-act="dgGoal" data-v="${g}" class="${goal===g?'on':''}">${g}分钟</button>`).join('');
+  let week='';
+  for(let k=6;k>=0;k--){ const d=new Date(); d.setDate(d.getDate()-k); const key=v34DateKey(d); const isToday=k===0;
+    const done=!!(p.checkins&&p.checkins[key]);
+    const label=['日','一','二','三','四','五','六'][d.getDay()];
+    week+=`<span><i class="${done?'hit':''} ${isToday?'today':''}">${done?'✅':(isToday?'今':'·')}</i>${label}</span>`; }
+  return `<div class="v34-daily" id="v34DailyCard">
+    <div class="v34-dtop">
+      <div class="v34-dico">⏰</div>
+      <div class="v34-dmain"><h4>每日学习打卡 ${hit?'🎉':''}</h4>
+        <div class="sub">连续打卡 <b style="color:#F0612C">${streak}</b> 天 · 目标 ${goal} 分钟 · 达到目标 +3⭐</div></div>
+      <div class="v34-dmin"><span id="v34DgMin">${min}</span>/${goal}分</div>
+    </div>
+    <div class="v34-dbar"><i id="v34DgBar" style="width:${pct}%"></i></div>
+    <div class="v34-dgoals">${goals}</div>
+    <div class="v34-dweek">${week}</div>
+  </div>`;
+}
+function v34UpdateDailyDOM(){
+  const el=document.getElementById('v34DgMin'); if(!el) return;
+  const p=v34Prof(); const goal=p.dailyGoalMin||15; const sec=v34TodaySec();
+  el.textContent=Math.floor(sec/60);
+  const bar=document.getElementById('v34DgBar'); if(bar) bar.style.width=Math.min(100,Math.round(sec/(goal*60)*100))+'%';
+}
+function v34IsStudyHash(h){ h=h||location.hash||''; return /^#\/(play|englishFun|hanziFun|mathFun|cards|lesson|poem|module|ai|textbook|reviewPlay|hanziClassic|englishClassic)/.test(h); }
+setInterval(function(){
+  try{
+    if(document.visibilityState!=='visible') return;
+    if(!v34IsStudyHash()) return;
+    const p=v34Prof(); const k=v34DateKey();
+    p.studyLog=p.studyLog||{}; p.dailyHit=p.dailyHit||{};
+    p.studyLog[k]=(p.studyLog[k]||0)+1;
+    if(p.studyLog[k]%5===0){ try{ save(); }catch(e){} }
+    v34UpdateDailyDOM();
+    const goal=(p.dailyGoalMin||15)*60;
+    if(p.studyLog[k]>=goal && !p.dailyHit[k]){
+      p.dailyHit[k]=1; p.checkins=p.checkins||{}; p.checkins[k]=p.dailyGoalMin||15;
+      state.stars=(state.stars||0)+3;
+      try{ save(); noteStar(3); updateStarPill(); sfx.win(); confetti(30); }catch(e){}
+      try{ toast('🎉 今日学习目标达成，连续打卡 +3⭐'); }catch(e){}
+    }
+    /* 只保留最近 60 天学习日志 */
+    const keys=Object.keys(p.studyLog).sort();
+    if(keys.length>60){ keys.slice(0,keys.length-60).forEach(x=>delete p.studyLog[x]); }
+  }catch(e){}
+},1000);
+try{ window.addEventListener('beforeunload',function(){ try{ save(); }catch(e){} }); }catch(e){}
+
+/* ================= 英语分级课程 ================= */
+state.ec = state.ec || {u:0, view:'units', q:null};
+function ecData(){ return EN_CUR[v34Stage()] || EN_CUR.ready; }
+function ecUnit(){ const d=ecData(); return d.units[Math.min(state.ec.u||0,d.units.length-1)]; }
+function ecAllWords(stg){ return EN_CUR[stg].units.reduce((a,u)=>a.concat(u.words.map(w=>({w:w[0],e:w[1],zh:w[2],uid:u.id}))),[]); }
+function ecProg(){ const p=v34Prof(); p.ecProg=p.ecProg||{}; return p.ecProg; }
+function ecWrongBook(){ const p=v34Prof(); p.ecWrong=p.ecWrong||{}; return p.ecWrong; }
+
+function renderEngCourseV34(){
+  const d=ecData(); const p=v34Prof(); const prog=ecProg(); const wb=ecWrongBook();
+  const totalW=d.units.reduce((s,u)=>s+u.words.length,0);
+  const learned=d.units.filter(u=>prog[u.id]&&prog[u.id].t).length;
+  const due=v34DueCount(prog); const wrongN=v34WrongCount(wb);
+  const tabs=Object.keys(EN_CUR).map(k=>{ const s=EN_CUR[k]; const on=k===v34Stage();
+    return `<button data-act="ecStage" data-v="${k}" class="${on?'on':''}" style="${on?'background:linear-gradient(135deg,'+s.color+','+s.color+'CC)':''}">${s.icon} ${s.name}</button>`; }).join('');
+
+  if(state.ec.view==='quiz' && state.ec.q){ app.innerHTML = ecQuizHtml(); ecAfterRender(); window.scrollTo(0,0); return; }
+  if(state.ec.view==='unit'){
+    const u=ecUnit();
+    const cards=u.words.map(w=>`<div class="ef-card" data-act="ecSay" data-t="${w[0]}"><span class="spk">🔊</span><div class="ef-emo">${w[1]}</div><div class="ef-w">${w[0]}</div><div class="ef-zh">${w[2]}</div></div>`).join('');
+    const done=!!(prog[u.id]&&prog[u.id].t);
+    app.innerHTML = v34TopBar('ecTopBack') + `
+      <div class="module-hero" style="background:linear-gradient(135deg,${d.color},${d.color}BB)"><div class="mh-ico">${u.icon}</div><div><h2>${u.u} ${u.t}</h2><p>${d.name} · ${u.words.length} 个单词 · 点卡片听发音</p></div></div>
+      <div style="padding:0 14px 10px"><button class="lbtn" data-act="ecBack">🔙 ${d.name}全部单元</button></div>
+      <div class="v34-sentence" data-act="ecSay" data-t="${u.say.replace(/"/g,'&quot;')}"><div class="en">💬 ${u.say}</div><div class="zh">${u.tip||'点一点听核心句型，跟着大声读'}</div></div>
+      <div class="ef-sec-title" style="padding:0 16px">🖼️ 单词大图卡 <em>点一点听发音，跟着读</em></div>
+      <div class="ef-cards">${cards}</div>
+      <div class="ef-sec-title" style="padding:6px 16px 0">🎮 随堂练（题目只来自本单元）</div>
+      <div class="v34-practice">
+        <button class="lbtn main" data-act="ecStart" data-m="listen">👂 听音选图</button>
+        <button class="lbtn main" data-act="ecStart" data-m="pic">🖼️ 看图选词</button>
+        <button class="lbtn main" data-act="ecStart" data-m="spell">✏️ 补全单词</button>
+        <button class="lbtn" data-act="ecStart" data-m="review-unit">🔁 单元复习</button>
+      </div>
+      <div class="v34-classic"><button class="lbtn" style="width:100%" data-act="goto" data-hash="#/englishClassic">🎵 精品儿歌·自然拼读·情景对话课（6 个经典单元）</button></div>
+      <div class="note">${done?'✅ 本单元已完成学习，间隔复习会在需要时提醒你。':'🌟 完成任意一个随堂练，即可打卡本单元并获得 ⭐。'}</div>`;
+    return;
+  }
+
+  /* 单元路径首页 */
+  const enListNote = v34Stage()==='grade1'
+    ? '📚 本级严格对照<b>沪教版（五四制）2024 英语一年级上册</b>：Starter 与 U1 Greetings 到 U10 Fun numbers，单元词汇、核心句型与教材一致；学前三级参考叽里呱啦、洪恩英语的螺旋进阶路线，同一主题在不同学段加深加量。'
+    : '📚 '+d.desc+'。参考叽里呱啦、洪恩英语等主流 App 的螺旋进阶：同一主题在启蒙→中班→大班反复出现并逐步加量，一年级再对接上海新教材；每单元含大图认词、听音选图、看图选词和补全单词。';
+  const units=d.units.map((u,i)=>{ const pg=prog[u.id]||{}; const done=!!pg.t;
+    return `<div class="v34-unit ${done?'done':''}" data-act="ecUnit" data-i="${i}">
+      <div class="v34-uico" style="background:${d.color}1F">${u.icon}</div>
+      <div class="v34-umain"><h4>${u.u} · ${u.t} ${done?'<span style="color:#12A87C;font-size:12px">✅已学</span>':''}</h4><p>${u.words.length} 词 · ${u.say.slice(0,34)}${u.say.length>34?'…':''}</p></div>
+      <div class="v34-uright">${pg.box?'<div class="v34-ustar">'+('⭐'.repeat(Math.min(pg.box,3)))+'</div>':''}<div class="v34-arrow">›</div></div>
+    </div>`; }).join('');
+  app.innerHTML = topbar('#/home') + `
+    <div class="module-hero" style="background:linear-gradient(135deg,${d.color},${d.color}AA)"><div class="mh-ico">🔤</div><div><h2>英语同步课堂 · ${d.name}</h2><p>${d.age} · ${d.units.length} 个单元 / ${totalW} 个核心词 · 四级螺旋进阶</p></div></div>
+    <div class="v34-stage-tabs">${tabs}</div>
+    <div class="v34-review">
+      <h4>🔁 复习巩固（间隔记忆：当天→1→2→4→7→15 天）</h4>
+      <div class="v34-rrow"><span>待复习单元 <b>${due}</b> 个</span><span>·</span><span>错题单词 <b>${wrongN}</b> 个</span></div>
+      <div class="v34-rbtns">
+        <button class="lbtn main" data-act="ecReview" ${due||wrongN?'':'disabled style="opacity:.5"'}>🔁 开始今日复习</button>
+        <button class="lbtn" data-act="ecWrong" ${wrongN?'':'disabled style="opacity:.5"'}>📝 错题重练（${wrongN}）</button>
+      </div>
+    </div>
+    <div class="v34-progress">📈 本级学习进度：<b>${learned}/${d.units.length}</b> 单元
+      <div class="v34-pbar"><i style="width:${Math.round(learned/d.units.length*100)}%"></i></div></div>
+    <div class="v34-path">${units}</div>
+    <div class="v34-classic"><button class="lbtn" style="width:100%" data-act="goto" data-hash="#/cards">🖼️ 图卡乐园（按当前学段开放分类）</button></div>
+    <div class="note">${enListNote}</div>`;
+}
+
+/* ---- 英语测验 ---- */
+function ecMakeItems(words, mode){
+  const stg=v34Stage(); const all=ecAllWords(stg);
+  const uniq=[]; const seen=new Set();
+  words.forEach(x=>{ if(!seen.has(x.w)){ seen.add(x.w); uniq.push(x); } });
+  if(mode==='spell'){
+    const able=uniq.filter(t=>/^[a-zA-Z]+$/.test(t.w) && t.w.length>=4);
+    if(able.length<4) return null;
+    return shuffle(able).slice(0,10).map(t=>{
+      const idx=ri(1,t.w.length-2); const letter=t.w[idx];
+      const letters='abcdefghijklmnopqrstuvwxyz'.split('');
+      const wrongs=shuffle(letters.filter(c=>c!==letter)).slice(0,3);
+      const o=makeOpts(letter,wrongs);
+      return {t:t,kind:'spell',options:o.options,answer:o.answer,shown:t.w.split('').map((c,i)=>i===idx?'＿':c).join(' ')};
+    });
+  }
+  return shuffle(uniq).slice(0,Math.min(10,uniq.length)).map(t=>{
+    if(mode==='listen'){
+      /* 听音选图：干扰图必须与答案不同且互不重复；本单元优先，不足用全学段词库/通用图标补齐，保证始终 4 个选项 */
+      const ansE=t.e;
+      const sameUnit=[...new Set(uniq.filter(x=>x.w!==t.w && x.e && x.e!==ansE).map(x=>x.e))];
+      const globalE=shuffle([...new Set(all.map(x=>x.e).filter(e=>e && e!==ansE && !sameUnit.includes(e)))]);
+      let ws=sameUnit.concat(globalE).slice(0,3);
+      const pad=['🍎','🐶','⚽','🚗','🌈','🎈','📚','🎵','⭐','🐻','🐱','🌸'].filter(e=>e!==ansE && !ws.includes(e));
+      let pi=0; while(ws.length<3 && pi<pad.length) ws.push(pad[pi++]);
+      const o=makeOpts(ansE,ws);
+      return {t:t,kind:'listen',options:o.options,answer:o.answer,say:t.w};
+    }
+    let ws=shuffle(uniq.filter(x=>x.w!==t.w).map(x=>x.w));
+    if(ws.length<3) ws=ws.concat(shuffle(all.filter(x=>x.w!==t.w).map(x=>x.w)));
+    const o=makeOpts(t.w,[...new Set(ws)].slice(0,3));
+    return {t:t,kind:'pic',options:o.options,answer:o.answer,say:t.w};
+  });
+}
+function ecStart(mode, words, meta){
+  const items=ecMakeItems(words,mode);
+  if(!items || !items.length){ toast('这个单元适合先做听音/选词练习哦'); return; }
+  state.ec.view='quiz';
+  state.ec.q=Object.assign({mode:mode,i:0,picked:-1,score:0,done:false,wrongWords:[],uid:ecUnit()?ecUnit().id:''},meta||{},{items:items});
+  renderEngCourseV34();
+}
+function ecQuizHtml(){
+  const q=state.ec.q;
+  if(q.done){
+    const total=q.items.length; const pct=Math.round(q.score/total*100);
+    const wordN=q.wrongWords.length;
+    return `<div class="v34-quiz"><div class="v34-qcard v34-result">
+      <div style="font-size:58px">${pct>=80?'🏆':pct>=60?'🌟':'💪'}</div>
+      <h2 style="margin:6px 0;color:#22384F">${pct>=80?'太棒了，全部掌握！':pct>=60?'做得不错，继续加油！':'多练几次就会啦！'}</h2>
+      <div class="score">${q.score}/${total}</div>
+      <div style="color:#7A8B9C;font-weight:800;font-size:14px">${q.review?'复习练习':'随堂练习'} · 正确率 ${pct}%${wordN?(' · 错题 '+wordN+' 个已加入错题本'):' · 全部答对，错题本里的相关词已移除'}</div>
+      <div class="v34-rbtns2">
+        <button class="btn btn-primary v34-next" data-act="ecRetry">🔁 再练一次</button>
+        ${wordN?'<button class="lbtn main" data-act="ecWrong">📝 去错题重练</button>':''}
+        <button class="lbtn" data-act="ecUnitBack">${q.review?'🔙 返回课程首页':'🔙 返回本单元'}</button>
+      </div></div></div>`;
+  }
+  const it=q.items[q.i]; const progPct=Math.round(q.i/q.items.length*100);
+  let body='';
+  if(it.kind==='listen'){
+    body=`<button class="v34-bigspeaker" data-act="ecSayQ">🔊</button><div class="v34-qzh">听发音，选出正确的图片</div>
+      <div class="v34-opts">${it.options.map((o,i)=>`<button class="v34-opt ${q.picked>=0&&i===it.answer?'correct':''} ${q.picked===i&&i!==it.answer?'wrong':''}" data-act="ecOpt" data-i="${i}" ${q.picked>=0?'disabled':''}><span class="oe">${o}</span></button>`).join('')}</div>`;
+  }else if(it.kind==='pic'){
+    body=`<div class="v34-bigemo">${it.t.e}</div><div class="v34-qzh">这张图片用英语怎么说？</div>
+      <div class="v34-opts">${it.options.map((o,i)=>`<button class="v34-opt ${q.picked>=0&&i===it.answer?'correct':''} ${q.picked===i&&i!==it.answer?'wrong':''}" data-act="ecOpt" data-i="${i}" ${q.picked>=0?'disabled':''}>${o}</button>`).join('')}</div>`;
+  }else{
+    body=`<div class="v34-bigemo">${it.t.e}</div><div class="v34-qword">${it.shown}</div><div class="v34-qzh">${it.t.zh} · 选出缺的字母</div>
+      <div class="v34-opts">${it.options.map((o,i)=>`<button class="v34-opt ${q.picked>=0&&i===it.answer?'correct':''} ${q.picked===i&&i!==it.answer?'wrong':''}" data-act="ecOpt" data-i="${i}" ${q.picked>=0?'disabled':''}>${o}</button>`).join('')}</div>`;
+  }
+  let fb='';
+  if(q.picked>=0){ const ok=q.picked===it.answer;
+    fb=`<div class="v34-feedback ${ok?'ok':'no'}">${ok?'✅ 答对啦！':'❌ 正确答案：'+it.options[it.answer]+' '} <b>${it.t.w}</b> ${it.t.e} ${it.t.zh}</div>
+      <button class="btn btn-primary v34-next" data-act="ecNext">${q.i>=q.items.length-1?'查看成绩 🎉':'下一题 ▶'}</button>`;
+  }
+  return `<div class="v34-quiz">
+    <div class="v34-qtop"><button class="icon-btn" data-act="ecQuit" style="position:static">✕</button>
+      <div class="v34-qbar"><i style="width:${progPct}%"></i></div><div class="v34-qidx">${q.i+1}/${q.items.length} · ${q.score}⭐</div></div>
+    <div class="v34-qcard">${body}${fb}</div></div>`;
+}
+function ecAfterRender(){ const q=state.ec.q; if(q&&!q.done){ const it=q.items[q.i]; if(it&&it.kind==='listen'){ setTimeout(function(){ try{ speak(it.say||it.t.w,'en-US'); }catch(e){} },250); } } }
+function ecFinish(){
+  const q=state.ec.q; const p=v34Prof(); const prog=ecProg(); const now=Date.now();
+  const pass=q.score/q.items.length>=0.6;
+  if(q.review){
+    /* 复习完成：推进所有到期单元 */
+    Object.keys(prog).forEach(uid=>{ const x=prog[uid]; if(x.due&&x.due<=now){ x.box=Math.min((x.box||0)+1,5); x.due=now+REVIEW_GAPS[x.box]*V34_DAY; x.t=now; } });
+  }else if(q.uid){
+    const old=prog[q.uid]||{box:0};
+    const box=pass?Math.min((old.box||0)+1,5):0;
+    prog[q.uid]={t:now,box:box,due:now+REVIEW_GAPS[box]*V34_DAY,stars:Math.max(old.stars||0,q.score)};
+    try{ funReward('engFun',q.uid,1); }catch(e){}
+  }
+  try{ save(); }catch(e){}
+}
+
+/* ================= 汉字分级课程 ================= */
+state.hc = state.hc || {u:0, view:'units', q:null};
+function hcChunks(){ return v34HanziChunks(v34Stage()); }
+function hcChunk(){ const cs=hcChunks(); return cs[Math.min(state.hc.u||0,cs.length-1)]; }
+function hcProg(){ const p=v34Prof(); p.hcProg=p.hcProg||{}; return p.hcProg; }
+function hcWrongBook(){ const p=v34Prof(); p.hcWrong=p.hcWrong||{}; return p.hcWrong; }
+
+function renderHanziCourseV34(){
+  const conf=HANZI_STAGE_CONF.find(x=>x.id===v34Stage())||HANZI_STAGE_CONF[2];
+  const chunks=hcChunks(); const prog=hcProg(); const wb=hcWrongBook();
+  const poolN=v34HanziPool(v34Stage()).length;
+  const learned=chunks.filter(c=>prog[c.id]&&prog[c.id].t).length;
+  const due=v34DueCount(prog); const wrongN=v34WrongCount(wb);
+  const tabs=HANZI_STAGE_CONF.map(s=>{ const on=s.id===v34Stage();
+    const col={seed:'#38BDF8',middle:'#22C55E',ready:'#8E5CF0',grade1:'#F5577A'}[s.id];
+    return `<button data-act="hcStage" data-v="${s.id}" class="${on?'on':''}" style="${on?'background:linear-gradient(135deg,'+col+','+col+'CC)':''}">${s.icon} ${s.name}</button>`; }).join('');
+
+  if(state.hc.view==='quiz' && state.hc.q){ app.innerHTML = hcQuizHtml(); window.scrollTo(0,0); return; }
+  if(state.hc.view==='unit'){
+    const c=hcChunk();
+    const cards=c.chars.map(x=>`<div class="hc-card" data-act="hcSay" data-t="${x[0]}"><div class="hc-char">${x[0]}</div><div class="hc-py">${x[1]||''}</div></div>`).join('');
+    app.innerHTML = v34TopBar('hcTopBack') + `
+      <div class="module-hero" style="background:linear-gradient(135deg,#FF8AA0,#F5577A)"><div class="mh-ico">📖</div><div><h2>第 ${c.idx+1} 课 · ${c.chars.length} 个字</h2><p>${conf.name}字库 · 点字听读音 · 读准拼音再闯关</p></div></div>
+      <div style="padding:0 14px 10px"><button class="lbtn" data-act="hcBack">🔙 返回全部课次</button></div>
+      <div class="hc-grid">${cards}</div>
+      <div class="v34-practice">
+        <button class="lbtn main" data-act="hcStart" data-m="py">🔤 看字选拼音</button>
+        <button class="lbtn main" data-act="hcStart" data-m="ch">👀 看拼音选字</button>
+        <button class="lbtn" data-act="hcStart" data-m="review-unit">🔁 本课复习</button>
+        <button class="lbtn" data-act="goto" data-hash="#/hanziClassic">✍️ 象形描红精品课</button>
+      </div>
+      <div class="note">📖 每个字点一点就能听标准读音；先把本课字读熟，再做拼音闯关。喜欢象形字动画和描红的小朋友，可以进「象形描红精品课」（日、月、水、火等 16 个精编字）。</div>`;
+    return;
+  }
+
+  const list=chunks.map((c,i)=>{ const pg=prog[c.id]||{}; const done=!!pg.t;
+    const preview=c.chars.slice(0,6).map(x=>x[0]).join(' ');
+    return `<div class="v34-unit ${done?'done':''}" data-act="hcUnit" data-i="${i}">
+      <div class="v34-uico" style="background:#FDE7EE">${done?'✅':'📝'}</div>
+      <div class="v34-umain"><h4>第 ${i+1} 课 ${done?'<span style="color:#12A87C;font-size:12px">已闯关</span>':''}</h4><p>${c.chars.length} 字：${preview}…</p></div>
+      <div class="v34-uright">${pg.box?'<div class="v34-ustar">'+('⭐'.repeat(Math.min(pg.box,3)))+'</div>':''}<div class="v34-arrow">›</div></div>
+    </div>`; }).join('');
+  app.innerHTML = topbar('#/home') + `
+    <div class="module-hero" style="background:linear-gradient(135deg,#FF8AA0,#F5577A)"><div class="mh-ico">📖</div><div><h2>识字同步课堂 · ${conf.name}</h2><p>${conf.desc} · 字库 ${poolN} 字 / ${chunks.length} 课</p></div></div>
+    <div class="v34-stage-tabs">${tabs}</div>
+    <div class="v34-review" style="background:linear-gradient(135deg,#FFF0F4,#FFE0E9);box-shadow:0 6px 16px rgba(214,64,102,.12)">
+      <h4 style="color:#B02A52">🔁 识字复习（间隔记忆，越记越牢）</h4>
+      <div class="v34-rrow" style="color:#9A3D5C"><span>待复习课次 <b style="color:#D64066">${due}</b></span><span>·</span><span>错字本 <b style="color:#D64066">${wrongN}</b> 字</span></div>
+      <div class="v34-rbtns">
+        <button class="lbtn main" data-act="hcReview" ${due||wrongN?'':'disabled style="opacity:.5"'}>🔁 开始今日复习</button>
+        <button class="lbtn" data-act="hcWrong" ${wrongN?'':'disabled style="opacity:.5"'}>📝 错字重练（${wrongN}）</button>
+      </div>
+    </div>
+    <div class="v34-progress">📈 本级闯关进度：<b>${learned}/${chunks.length}</b> 课
+      <div class="v34-pbar"><i style="background:linear-gradient(90deg,#FF8AA0,#F5577A);width:${Math.round(learned/chunks.length*100)}%"></i></div></div>
+    <div class="v34-path">${list}</div>
+    <div class="note">📚 字库按统编版语文一年级上册识字顺序分级（启蒙 60 → 中班 160 → 大班 320 → 一年级 600，含教材要求的识字表 280 字），并参考宝宝巴士汉字“认读—拼音—复习”的路线；偏旁、结构、量词、组词等在「汉字识字」模块的小游戏里继续练。</div>`;
+}
+
+/* ---- 汉字测验 ---- */
+function hcMakeItems(chars, mode){
+  const pool=v34HanziPool(v34Stage());
+  const uniq=[]; const seen=new Set();
+  chars.forEach(x=>{ if(x&&x[0]&&!seen.has(x[0])){ seen.add(x[0]); uniq.push(x); } });
+  return shuffle(uniq).slice(0,Math.min(10,uniq.length)).map(([c,py])=>{
+    if(mode==='py'){
+      let ws=shuffle(uniq.filter(x=>x[1]&&x[1]!==py).map(x=>x[1]));
+      if(ws.length<3) ws=ws.concat(shuffle(pool.filter(x=>x[1]&&x[1]!==py).map(x=>x[1])));
+      const o=makeOpts(py,[...new Set(ws)].slice(0,3));
+      return {c:c,py:py,kind:'py',options:o.options,answer:o.answer};
+    }
+    let ws=shuffle(uniq.filter(x=>x[0]!==c).map(x=>x[0]));
+    if(ws.length<3) ws=ws.concat(shuffle(pool.filter(x=>x[0]!==c).map(x=>x[0])));
+    const o=makeOpts(c,[...new Set(ws)].slice(0,3));
+    return {c:c,py:py,kind:'ch',options:o.options,answer:o.answer};
+  });
+}
+function hcStart(mode, chars, meta){
+  const items=hcMakeItems(chars,mode);
+  if(!items||!items.length){ toast('本课字太少啦'); return; }
+  state.hc.view='quiz';
+  state.hc.q=Object.assign({mode:mode,i:0,picked:-1,score:0,done:false,wrongChars:[],cid:hcChunk()?hcChunk().id:''},meta||{},{items:items});
+  renderHanziCourseV34();
+}
+function hcQuizHtml(){
+  const q=state.hc.q;
+  if(q.done){
+    const total=q.items.length; const pct=Math.round(q.score/total*100); const n=q.wrongChars.length;
+    return `<div class="v34-quiz"><div class="v34-qcard v34-result">
+      <div style="font-size:58px">${pct>=80?'🏆':pct>=60?'🌟':'💪'}</div>
+      <h2 style="margin:6px 0;color:#22384F">${pct>=80?'识字小达人！':pct>=60?'读得不错！':'再多读几遍吧！'}</h2>
+      <div class="score">${q.score}/${total}</div>
+      <div style="color:#7A8B9C;font-weight:800;font-size:14px">${q.review?'复习闯关':'本课闯关'} · 正确率 ${pct}%${n?(' · 错字 '+n+' 个已加入错字本'):''}</div>
+      <div class="v34-rbtns2">
+        <button class="btn btn-primary v34-next" data-act="hcRetry">🔁 再闯一次</button>
+        ${n?'<button class="lbtn main" data-act="hcWrong">📝 去错字重练</button>':''}
+        <button class="lbtn" data-act="hcUnitBack">${q.review?'🔙 返回课堂首页':'🔙 返回本课'}</button>
+      </div></div></div>`;
+  }
+  const it=q.items[q.i]; const pct=Math.round(q.i/q.items.length*100);
+  let body='';
+  if(it.kind==='py'){
+    body=`<div class="v34-bigemo" style="font-family:KaiTi,STKaiti,serif;font-size:96px;color:#22384F">${it.c}</div><div class="v34-qzh">这个字的正确读音是？</div>
+      <div class="v34-opts">${it.options.map((o,i)=>`<button class="v34-opt ${q.picked>=0&&i===it.answer?'correct':''} ${q.picked===i&&i!==it.answer?'wrong':''}" data-act="hcOpt" data-i="${i}" ${q.picked>=0?'disabled':''}>${o}</button>`).join('')}</div>`;
+  }else{
+    body=`<div class="v34-qword" style="color:#D64066">${it.py}</div><div class="v34-qzh">哪个字读这个音？</div>
+      <div class="v34-opts">${it.options.map((o,i)=>`<button class="v34-opt" style="font-family:KaiTi,STKaiti,serif;font-size:30px;${q.picked>=0&&i===it.answer?'background:#DDF8EA;color:#12805C':''} ${q.picked===i&&i!==it.answer?'background:#FDE6E6;color:#D04545':''}" data-act="hcOpt" data-i="${i}" ${q.picked>=0?'disabled':''}>${o}</button>`).join('')}</div>`;
+  }
+  let fb='';
+  if(q.picked>=0){ const ok=q.picked===it.answer;
+    fb=`<div class="v34-feedback ${ok?'ok':'no'}">${ok?'✅ 读对啦！':'❌ 正确答案：'+it.options[it.answer]+' '} <b style="font-family:KaiTi,serif;font-size:18px">${it.c}</b>（${it.py}）</div>
+      <button class="btn btn-primary v34-next" data-act="hcNext">${q.i>=q.items.length-1?'查看成绩 🎉':'下一题 ▶'}</button>`;
+  }
+  return `<div class="v34-quiz">
+    <div class="v34-qtop"><button class="icon-btn" data-act="hcQuit" style="position:static">✕</button>
+      <div class="v34-qbar"><i style="background:linear-gradient(90deg,#FF8AA0,#F5577A);width:${pct}%"></i></div><div class="v34-qidx">${q.i+1}/${q.items.length} · ${q.score}⭐</div></div>
+    <div class="v34-qcard">${body}${fb}</div></div>`;
+}
+function hcFinish(){
+  const q=state.hc.q; const prog=hcProg(); const now=Date.now();
+  const pass=q.score/q.items.length>=0.6;
+  if(q.review){
+    Object.keys(prog).forEach(cid=>{ const x=prog[cid]; if(x.due&&x.due<=now){ x.box=Math.min((x.box||0)+1,5); x.due=now+REVIEW_GAPS[x.box]*V34_DAY; x.t=now; } });
+  }else if(q.cid){
+    const old=prog[q.cid]||{box:0}; const box=pass?Math.min((old.box||0)+1,5):0;
+    prog[q.cid]={t:now,box:box,due:now+REVIEW_GAPS[box]*V34_DAY};
+    try{ funReward('hanziFun',q.cid,1); }catch(e){}
+  }
+  try{ save(); }catch(e){}
+}
+
+/* ================= 事件委托 ================= */
+app.addEventListener('click', function(e){
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  const a=el.dataset.act, d=el.dataset;
+  try{
+    /* 每日打卡目标 */
+    if(a==='dgGoal'){ const p=v34Prof(); p.dailyGoalMin=+d.v; try{ save(); }catch(err){} toast('已设置每天学习 '+d.v+' 分钟'); renderHome(); return; }
+
+    /* 英语 */
+    if(a==='ecStage'){ v34StageSet(d.v); renderEngCourseV34(); return; }
+    if(a==='ecUnit'){ state.ec.u=+d.i; state.ec.view='unit'; state.ec.q=null; renderEngCourseV34(); window.scrollTo(0,0); return; }
+    if(a==='ecBack'){ state.ec.view='units'; state.ec.q=null; renderEngCourseV34(); return; }
+    if(a==='ecTopBack'){ state.ec.view='units'; state.ec.q=null; renderEngCourseV34(); window.scrollTo(0,0); return; }
+    if(a==='ecSay'){ speak(d.t,'en-US'); return; }
+    if(a==='ecSayQ'){ const q=state.ec.q; if(q){ const it=q.items[q.i]; if(it) speak(it.say||it.t.w,'en-US'); } return; }
+    if(a==='ecStart'){
+      const u=ecUnit();
+      if(d.m==='review-unit'){ ecStart('listen',u.words.map(w=>({w:w[0],e:w[1],zh:w[2],uid:u.id})),{review:true,uid:u.id}); }
+      else ecStart(d.m,u.words.map(w=>({w:w[0],e:w[1],zh:w[2],uid:u.id})),{review:false,uid:u.id});
+      return;
+    }
+    if(a==='ecOpt'){
+      const q=state.ec.q; if(!q||q.done||q.picked>=0) return;
+      const i=+d.i; q.picked=i; const it=q.items[q.i]; const p=v34Prof();
+      if(i===it.answer){ q.score++; try{ sfx.correct(); }catch(err){} speak(it.t.w,'en-US'); const wb=ecWrongBook(); if(wb[it.t.w]){ delete wb[it.t.w]; } }
+      else{ try{ sfx.wrong(); }catch(err){} q.wrongWords.push(it.t.w); const wb=ecWrongBook(); wb[it.t.w]={w:it.t.w,e:it.t.e,zh:it.t.zh,ts:Date.now()}; }
+      try{ save(); }catch(err){} renderEngCourseV34(); return;
+    }
+    if(a==='ecNext'){
+      const q=state.ec.q; if(!q) return;
+      if(q.i>=q.items.length-1){ q.done=true; ecFinish(); } else { q.i++; q.picked=-1; }
+      renderEngCourseV34(); return;
+    }
+    if(a==='ecQuit'){ const _q=state.ec.q; state.ec.q=null; state.ec.view=(_q&&!_q.review)?'unit':'units'; renderEngCourseV34(); return; }
+    if(a==='ecRetry'){ const q=state.ec.q; if(!q) return; const mode=q.mode; const review=q.review;
+      if(review){ ecStart(mode,q.items.map(x=>x.t),{review:true}); }
+      else { const u=ecUnit(); ecStart(mode,u.words.map(w=>({w:w[0],e:w[1],zh:w[2],uid:u.id})),{review:false,uid:u.id}); }
+      return; }
+    if(a==='ecUnitBack'){ const q=state.ec.q; state.ec.q=null; state.ec.view=(q&&q.review)?'units':'unit'; renderEngCourseV34(); return; }
+    if(a==='ecReview'){
+      const prog=ecProg(); const now=Date.now(); let words=[];
+      const allU={}; Object.keys(EN_CUR).forEach(k=>EN_CUR[k].units.forEach(u=>{allU[u.id]=u;}));
+      Object.keys(prog).forEach(uid=>{ if(prog[uid].due<=now){ const u=allU[uid]; if(u) words=words.concat(u.words.map(w=>({w:w[0],e:w[1],zh:w[2],uid:uid}))); } });
+      Object.values(ecWrongBook()).forEach(x=>words.push({w:x.w,e:x.e,zh:x.zh,uid:'wrong'}));
+      words=shuffle(words);
+      if(words.length<4){ toast('暂时没有需要复习的单词，先学一个新单元吧'); return; }
+      ecStart(Math.random()<.5?'listen':'pic',words.slice(0,16),{review:true,uid:'__review__'}); return;
+    }
+    if(a==='ecWrong'){
+      const words=Object.values(ecWrongBook()).map(x=>({w:x.w,e:x.e,zh:x.zh,uid:'wrong'}));
+      if(words.length<1){ toast('错题本是空的，真棒'); return; }
+      ecStart('pic',words,{review:true,uid:'__wrong__'}); return;
+    }
+
+    /* 汉字 */
+    if(a==='hcStage'){ v34StageSet(d.v); renderHanziCourseV34(); return; }
+    if(a==='hcUnit'){ state.hc.u=+d.i; state.hc.view='unit'; state.hc.q=null; renderHanziCourseV34(); window.scrollTo(0,0); return; }
+    if(a==='hcBack'){ state.hc.view='units'; state.hc.q=null; renderHanziCourseV34(); return; }
+    if(a==='hcTopBack'){ state.hc.view='units'; state.hc.q=null; renderHanziCourseV34(); window.scrollTo(0,0); return; }
+    if(a==='hcSay'){ speak(d.t,'zh-CN'); return; }
+    if(a==='hcStart'){
+      const c=hcChunk();
+      if(d.m==='review-unit') hcStart('py',c.chars,{review:true,cid:c.id});
+      else hcStart(d.m,c.chars,{review:false,cid:c.id});
+      return;
+    }
+    if(a==='hcOpt'){
+      const q=state.hc.q; if(!q||q.done||q.picked>=0) return;
+      const i=+d.i; q.picked=i; const it=q.items[q.i];
+      if(i===it.answer){ q.score++; try{ sfx.correct(); }catch(err){} speak(it.c,'zh-CN'); const wb=hcWrongBook(); if(wb[it.c]) delete wb[it.c]; }
+      else{ try{ sfx.wrong(); }catch(err){} q.wrongChars.push(it.c); const wb=hcWrongBook(); wb[it.c]={c:it.c,py:it.py,ts:Date.now()}; }
+      try{ save(); }catch(err){} renderHanziCourseV34(); return;
+    }
+    if(a==='hcNext'){
+      const q=state.hc.q; if(!q) return;
+      if(q.i>=q.items.length-1){ q.done=true; hcFinish(); } else { q.i++; q.picked=-1; }
+      renderHanziCourseV34(); return;
+    }
+    if(a==='hcQuit'){ const _q=state.hc.q; state.hc.q=null; state.hc.view=(_q&&_q.review)?'units':'unit'; renderHanziCourseV34(); return; }
+    if(a==='hcRetry'){ const q=state.hc.q; if(!q) return;
+      if(q.review){ hcStart(q.mode,q.items.map(x=>[x.c,x.py]),{review:true}); }
+      else { const c=hcChunk(); hcStart(q.mode,c.chars,{review:false,cid:c.id}); }
+      return; }
+    if(a==='hcUnitBack'){ const q=state.hc.q; state.hc.q=null; state.hc.view=(q&&q.review)?'units':'unit'; renderHanziCourseV34(); return; }
+    if(a==='hcReview'){
+      const prog=hcProg(); const now=Date.now(); let chars=[];
+      const allC={}; HANZI_STAGE_CONF.forEach(s=>{ try{ v34HanziChunks(s.id).forEach(c=>{allC[c.id]=c;}); }catch(e){} });
+      Object.keys(prog).forEach(cid=>{ if(prog[cid].due<=now && allC[cid]) chars=chars.concat(allC[cid].chars); });
+      Object.values(hcWrongBook()).forEach(x=>chars.push([x.c,x.py]));
+      chars=shuffle(chars);
+      if(chars.length<4){ toast('暂时没有需要复习的字，先学一课吧'); return; }
+      hcStart('py',chars.slice(0,16),{review:true,cid:'__review__'}); return;
+    }
+    if(a==='hcWrong'){
+      const chars=Object.values(hcWrongBook()).map(x=>[x.c,x.py]);
+      if(!chars.length){ toast('错字本是空的，真棒'); return; }
+      hcStart('ch',chars,{review:true,cid:'__wrong__'}); return;
+    }
+  }catch(err){ try{ console.error('v34 click error',err); toast('操作没成功，再点一次试试'); }catch(e){} }
+});
+function q_reviewBack(){ const q=state.ec.q; return (q&&!q.review)?'unit':'units'; }
+
+/* ---------- v3.4 思维学堂补充低龄专题（启蒙/中班），并由补丁给 renderMathFun 加学段过滤 ---------- */
+try{
+  if(typeof MATH_FUN!=='undefined' && !MATH_FUN.some(t=>t.id==='mfCount')){
+    MATH_FUN.push({id:'mfCount', name:'数数配配对', icon:'🔢', color:'#F0612C',
+      tip:'用手指点一个数一个，再找到一样多的数字或圆点。',
+      steps:[
+        {t:'第 1 步 · 看一看', d:'图上有 3 个苹果：🍎🍎🍎。用手指点着，一个一个数：1、2、3。'},
+        {t:'第 2 步 · 数一数', d:'数到最后一个是 3，那总数就是 3。'},
+        {t:'第 3 步 · 配一配', d:'3 个苹果，就去找数字 3，或者正好 3 个圆点的卡片做朋友。'},
+        {t:'第 4 步 · 记一记', d:'数数时手指点一个、嘴里数一个，不跳数、也不重复数。'}
+      ],
+      practice:[
+        {q:'🍓🍓🍓🍓 一共有几个草莓？', o:['3 个','4 个','5 个'], a:1, ex:'点一个数一个：1、2、3、4，一共 4 个。'},
+        {q:'数字 5 应该和哪一组做朋友？', o:['🐟🐟🐟','🐟🐟🐟🐟🐟','🐟🐟'], a:1, ex:'数字 5 表示 5 个，第二组正好有 5 条小鱼。'},
+        {q:'🍌🍌🍌🍌🍌🍌 一共有几根香蕉？', o:['5 根','6 根','7 根'], a:1, ex:'1、2、3、4、5、6，一共 6 根香蕉。'}
+      ]});
+    MATH_FUN.push({id:'mfClass', name:'分类小达人', icon:'🧺', color:'#22C55E',
+      tip:'找一找哪里一样，把同一类的东西放在一起。',
+      steps:[
+        {t:'第 1 步 · 看一看', d:'苹果、香蕉、胡萝卜、葡萄放在一起，哪些是水果、哪些是蔬菜？'},
+        {t:'第 2 步 · 找相同', d:'苹果、香蕉、葡萄都是水果；胡萝卜是蔬菜。'},
+        {t:'第 3 步 · 分一分', d:'按“水果 / 蔬菜”分成两组，这就是分类。'},
+        {t:'第 4 步 · 想一想', d:'还可以按颜色、形状、大小来分；同一堆东西，能有不同的分法。'}
+      ],
+      practice:[
+        {q:'下面哪个和其他的不是同一类？🐶 🐱 🐟 🚗', o:['🐶','🚗','🐟'], a:1, ex:'小狗、小猫、小鱼都是动物，小汽车是交通工具。'},
+        {q:'🔴🟡🔴🟢🔴 按颜色数，红色圆点有几个？', o:['2 个','3 个','4 个'], a:1, ex:'红色圆点是第 1、3、5 个，一共 3 个。'},
+        {q:'🍎🥕🍌🥦🍇 蔬菜一共有几个？', o:['2 个','3 个','4 个'], a:0, ex:'胡萝卜 🥕 和西兰花 🥦 是蔬菜，共 2 个；其余是水果。'}
+      ]});
+  }
+}catch(e){}
+
+/* 暴露给补丁/测试 */
+window.__v34 = { EN_CUR:EN_CUR, v34HanziPool:v34HanziPool, v34HanziChunks:v34HanziChunks, v34DailyCard:v34DailyCard, renderEngCourseV34:renderEngCourseV34, renderHanziCourseV34:renderHanziCourseV34, v34ModuleExtra:v34ModuleExtra, v34CardsForStage:v34CardsForStage };
+
 router();
 setTimeout(function(){ try{ if(navigator.onLine!==false) checkOTA(false); }catch(e){} }, 2500);
 </script>
