@@ -1,6 +1,46 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<meta name="xiha-version" content="20261224.5">
+<script>
+(function(){
+ var LOCAL="20261224.5", URL="https://congcongfan888-ux.github.io/xiha-learn/index.html";
+ window.__XIHA_VERSION__=LOCAL;
+ function cmp(a,b){var x=a.split('.'),y=b.split('.');for(var i=0;i<Math.max(x.length,y.length);i++){var d=(parseInt(x[i]||0,10)-parseInt(y[i]||0,10));if(d)return d;}return 0;}
+ function toast(msg){try{var d=document.getElementById('xiha-ota-toast');if(!d){d=document.createElement('div');d.id='xiha-ota-toast';d.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99999;background:#33305e;color:#fff;padding:12px 18px;border-radius:999px;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25)';document.body.appendChild(d);}d.textContent=msg;d.style.display='block';setTimeout(function(){d.style.display='none';},4000);}catch(e){}}
+ function apply(t){sessionStorage.setItem('xiha_ota_applied',LOCAL);document.open();document.write(t);document.close();}
+ var checking=false;
+ function check(force){
+   if(checking)return;
+   var last=+sessionStorage.getItem('xiha_ota_last')||0;
+   if(!force && Date.now()-last<60000)return;
+   checking=true;sessionStorage.setItem('xiha_ota_last',String(Date.now()));
+   var attempt=0;
+   function go(){
+     attempt++;
+     fetch(URL+'?t='+Date.now()+'_'+attempt,{cache:'no-store',headers:{'Cache-Control':'no-cache'}})
+     .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
+     .then(function(t){
+       checking=false;
+       var m=t.match(/name="xiha-version" content="([^"]+)"/);
+       if(m&&cmp(m[1],LOCAL)>0){toast('发现新版 '+m[1]+'，正在更新…');setTimeout(function(){apply(t);},600);}
+       else if(force){toast('已是最新版 '+LOCAL);}
+     })
+     .catch(function(){ if(attempt<3){setTimeout(go,1500*attempt);} else {checking=false; if(force)toast('检查更新失败，请检查网络后重试');} });
+   }
+   go();
+ }
+ window.__xihaCheckUpdate=function(){check(true);};
+ document.addEventListener('DOMContentLoaded',function(){
+   var b=document.createElement('button');b.textContent='版本 '+LOCAL+' · 检查更新';
+   b.style.cssText='position:fixed;right:10px;bottom:10px;z-index:99998;background:rgba(255,255,255,.92);border:2px solid #e7e4ff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;color:#6f6b9e';
+   b.onclick=function(){toast('正在检查更新…');check(true);};
+   document.body.appendChild(b);
+   check(false);
+ });
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)check(false);});
+})();
+</script>
 <meta name="xiha-version" content="20261224.4">
 <script>
 (function(){try{
