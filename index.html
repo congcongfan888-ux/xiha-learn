@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta name="xiha-version" content="20261224.7">
+<meta name="xiha-version" content="20261224.8">
 <script>
 (function(){
- var LOCAL="20261224.7";
+ var LOCAL="20261224.8";
  var URLS=["https://congcongfan888-ux.github.io/xiha-learn/index.html","https://cdn.jsdelivr.net/gh/congcongfan888-ux/xiha-learn@main/index.html","https://rawcdn.githack.com/congcongfan888-ux/xiha-learn/main/index.html"];
  window.__XIHA_VERSION__=LOCAL;
  function cmp(a,b){var x=a.split('.'),y=b.split('.');for(var i=0;i<Math.max(x.length,y.length);i++){var d=(parseInt(x[i]||0,10)-parseInt(y[i]||0,10));if(d)return d;}return 0;}
@@ -40,13 +40,7 @@
    go();
  }
  window.__xihaCheckUpdate=function(){check(true);};
- document.addEventListener('DOMContentLoaded',function(){
-   var b=document.createElement('button');b.textContent='版本 '+LOCAL+' · 检查更新';
-   b.style.cssText='position:fixed;right:10px;bottom:10px;z-index:99998;background:rgba(255,255,255,.92);border:2px solid #e7e4ff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;color:#6f6b9e';
-   b.onclick=function(){toast('正在检查更新…');check(true);};
-   document.body.appendChild(b);
-   check(false);
- });
+ document.addEventListener('DOMContentLoaded',function(){check(false);});
  document.addEventListener('visibilitychange',function(){if(!document.hidden)check(false);});
 })();
 </script>
@@ -1342,6 +1336,9 @@ function renderParent(){
     +'<div class="form-msg" id="saveMsg"></div>'
     +'<div class="toggle-row"><span>🔊 朗读语音</span><span class="spacer"></span>'
     +'<button class="switch'+(S.sound?" on":"")+'" data-act="sound" aria-label="朗读开关"></button></div>'
+    +'<h3 style="margin:24px 0 14px;font-size:19px;font-weight:900">ℹ️ 关于</h3>'
+    +'<div class="toggle-row"><span>当前版本</span><span class="spacer"></span><span style="font-weight:800;color:var(--soft)">'+(window.__XIHA_VERSION__||"")+'</span></div>'
+    +'<button class="big-btn btn-ghost" data-act="checkupdate" style="margin-top:8px">🔄 检查更新</button>'
     +'<div class="toggle-row"><span>🗑️ 清空学习进度</span><span class="spacer"></span>'
     +'<button class="chip-btn" data-act="reset" style="color:#d84a4a;border-color:#ffd2d2">'
     +(resetArmed?"再点一次确认清空":"清空")+'</button></div>'
@@ -1455,6 +1452,7 @@ document.addEventListener("click",function(e){
     var m=document.getElementById("saveMsg");m.className="form-msg ok";
     m.textContent="✅ 已保存到本机。登录邮箱后 AI 小老师就能聊天啦！";
     toast("设置已保存");}
+  else if(act==="checkupdate"){toast("正在检查更新…");if(window.__xihaCheckUpdate)window.__xihaCheckUpdate();}
   else if(act==="login"){authRequest(false);}
   else if(act==="register"){authRequest(true);}
   else if(act==="logout"){S.settings.token="";S.settings.tokenExp=0;save();renderParent();toast("已退出登录");}
