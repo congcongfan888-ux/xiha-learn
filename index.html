@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta name="xiha-version" content="20261224.3">
+<meta name="xiha-version" content="20261224.4">
 <script>
 (function(){try{
- var LOCAL="20261224.3", URL="https://congcongfan888-ux.github.io/xiha-learn/index.html";
+ var LOCAL="20261224.4", URL="https://congcongfan888-ux.github.io/xiha-learn/index.html";
  if(sessionStorage.getItem('xiha_ota_checked'))return;
  sessionStorage.setItem('xiha_ota_checked','1');
  fetch(URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){
@@ -331,6 +331,24 @@ input{font-family:inherit}
   pointer-events:none;transition:all .3s;max-width:calc(100vw - 36px);text-align:center;line-height:1.5}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---- 高级细节层（对齐Space版贴纸乐园风） ---- */
+@keyframes popIn{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@keyframes shakeX{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(255,201,60,.55)}100%{box-shadow:0 0 0 18px rgba(255,201,60,0)}}
+.hero,.subject,.task,.quiz-card,.learn-card,.settle,.card{animation:popIn .45s cubic-bezier(.34,1.56,.64,1)}
+.mascots svg{animation:floatY 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(80,90,200,.25))}
+.opt{transition:transform .15s,background .15s,border-color .15s}
+.opt:active{transform:scale(.96)}
+.opt.right{animation:popIn .4s;background:#e3f9ec!important;border-color:#38c172!important}
+.opt.wrong{animation:shakeX .35s;background:#ffe9ec!important;border-color:#ff6b6b!important}
+.level-node.current .level-ball{animation:pulseRing 1.6s ease-out infinite}
+.subject{border:3px solid rgba(255,255,255,.9)}
+.big-btn{transition:transform .12s}.big-btn:active{transform:scale(.97)}
+.rest-mask{position:fixed;inset:0;background:rgba(51,48,94,.55);z-index:60;display:grid;place-items:center;padding:20px}
+.rest-box{background:#fff;border-radius:30px;padding:30px 26px;max-width:360px;text-align:center;animation:popIn .4s;box-shadow:var(--shadow)}
+.rest-box h2{margin:8px 0;font-size:24px}.rest-box p{color:var(--soft);font-weight:700;line-height:1.6}
 </style>
 </head>
 <body>
@@ -479,7 +497,7 @@ function defaultState(){
   return {stars:0,sound:true,
     levels:{cn:{},math:{},en:{}},
     stats:{cn:{correct:0,total:0,rounds:0},math:{correct:0,total:0,rounds:0},en:{correct:0,total:0,rounds:0}},
-    challenges:0,
+    challenges:0,wrong:[],streak:{last:'',days:0},minutes:0,
     daily:{date:todayStr(),cn:false,math:false,en:false,claimed:false},
     today:{date:todayStr(),rounds:0,correct:0,total:0,stars:0},
     settings:{supabaseUrl:"https://nxdjfumevhfnntunyvuj.supabase.co",anonKey:"sb_publishable_YqPENvjxQ3Kc7KmFG9gyJA_XHvSCaUQ",arkKey:"",
@@ -491,6 +509,10 @@ try{ S=JSON.parse(localStorage.getItem(LS_KEY))||defaultState(); }catch(e){ S=de
   for(var k in d){ if(S[k]===undefined) S[k]=d[k]; }
   for(var k2 in d.settings){ if(S.settings[k2]===undefined) S.settings[k2]=d.settings[k2]; }
   if(S.settings.token&&S.settings.tokenExp&&Date.now()>S.settings.tokenExp){S.settings.token="";S.settings.tokenExp=0;}
+  (function(){var t=todayStr();
+    if(S.streak.last!==t){var y=new Date(Date.now()-864e5);
+      var ys=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+      S.streak.days=(S.streak.last===ys)?S.streak.days+1:1;S.streak.last=t;}})();
   if(S.daily.date!==todayStr()) S.daily=d.daily;
   if(S.today.date!==todayStr()) S.today=d.today;
 })();
@@ -669,6 +691,11 @@ function renderHome(){
   +'<p>幼小衔接大冒险：识字、数学、英语，<br>闯关赢星星，'+greet+'</p>'
   +'</div><div class="mascots">'+mascotsSVG()+'</div></div></section>'
 
+  +'<div style="display:flex;gap:10px;margin:16px 0 2px;flex-wrap:wrap">'
+  +'<span class="star-pill">🔥 连续学习 '+S.streak.days+' 天</span>'
+  +(S.wrong.length?'<button class="star-pill" data-act="wrongbook" style="border:none;cursor:pointer;font-family:inherit">📕 错题复习（'+S.wrong.length+'）</button>'
+                   :'<span class="star-pill">📕 暂无错题，真棒</span>')
+  +'</div>'
   +'<h2 class="section-title">☀️ 每日任务 <span class="tag">三科各练 1 轮领 5 星</span></h2>'
   +'<div class="daily">'+tasks.map(function(t){
       var done=S.daily[t[0]];
@@ -989,6 +1016,7 @@ function answer(i,btn){
   if(opt.ok){
     L.answered=true;btn.classList.add("right");beep(true);
     document.querySelectorAll(".opt").forEach(function(b){b.disabled=true;if(b!==btn)b.classList.add("dim");});
+    if(L.review){var rk=q.q+"|"+opt.label;S.wrong=S.wrong.filter(function(w){return w.k!==rk;});}
     if(L.firstTry){L.correct++;S.stats[subjKey].correct++;S.today.correct++;
       S.stats[subjKey].total++;S.today.total++;}
     save();
@@ -1003,7 +1031,12 @@ function answer(i,btn){
     },1000);
   }else{
     btn.classList.add("wrong");btn.disabled=true;beep(false);
-    if(L.firstTry){S.stats[subjKey].total++;S.today.total++;save();}
+    if(L.firstTry){S.stats[subjKey].total++;S.today.total++;
+      var wk=q.q+"|"+(q.options.filter(function(o){return o.ok;})[0]||{}).label;
+      if(!S.wrong.some(function(w){return w.k===wk;}))
+        S.wrong.unshift({k:wk,subj:subjKey,q:q.q,speak:q.speak,lang:q.lang,
+          options:q.options,visual:q.visual||"",seq:q.seq||null,at:Date.now()});
+      S.wrong=S.wrong.slice(0,60);save();}
     L.firstTry=false;L._wrong=(L._wrong||0)+1;
     var t=pick(TRY_AGAIN);
     if(L._wrong>=2){var right=q.options.filter(function(o){return o.ok;})[0];
@@ -1276,6 +1309,16 @@ document.addEventListener("click",function(e){
   else if(act==="map"){view={name:"map",subj:el.getAttribute("data-subj")};render();}
   else if(act==="level"){startLevel(el.getAttribute("data-subj"),parseInt(el.getAttribute("data-idx"),10));}
   else if(act==="challenge"){startChallenge();}
+  else if(act==="wrongbook"){
+    if(!S.wrong.length){toast("暂无错题，继续保持！");return;}
+    var qs=S.wrong.slice(0,8).map(function(w){return {q:w.q,speak:w.speak,lang:w.lang,
+      options:shuffle(w.options),visual:w.visual,seq:w.seq,subj:w.subj};});
+    L={subj:"cn",idx:0,title:"📕 错题复习",learn:[],questions:qs,phase:"quiz",li:0,qi:0,
+       correct:0,answered:false,firstTry:true,challenge:false,review:true};
+    view={name:"lesson"};renderLesson();
+    speak("错题复习开始啦，慢慢想，你可以的！");
+  }
+  else if(act==="restok"){var m=document.getElementById("restMask");if(m)m.remove();_studyStart=Date.now();}
   else if(act==="claim"){
     if(!S.daily.claimed&&S.daily.cn&&S.daily.math&&S.daily.en){
       S.daily.claimed=true;S.stars+=5;S.today.stars+=5;save();confetti();
@@ -1325,6 +1368,20 @@ document.addEventListener("click",function(e){
 
 save();
 render();
+/* 护眼：连续学习15分钟提醒休息，累计学习分钟 */
+var _studyStart=Date.now(),_lastTick=Date.now();
+setInterval(function(){
+  var now=Date.now();
+  if(document.visibilityState==="visible"){S.minutes+= (now-_lastTick)/60000;save();}
+  _lastTick=now;
+  if(now-_studyStart>15*60000&&!document.getElementById("restMask")){
+    var d=document.createElement("div");d.className="rest-mask";d.id="restMask";
+    d.innerHTML='<div class="rest-box"><div style="font-size:52px">👀🌳</div><h2>眼睛休息一下啦</h2>'
+      +'<p>已经学习15分钟啦，看看远处、眨眨眼睛，喝口水再继续吧。</p>'
+      +'<button class="big-btn btn-green" data-act="restok">休息好啦，继续学习</button></div>';
+    document.body.appendChild(d);speak("眼睛休息一下啦，看看远处再继续吧。");
+  }
+},30000);
 </script>
 </body>
 </html>
