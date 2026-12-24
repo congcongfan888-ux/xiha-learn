@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta name="xiha-version" content="20261224.1">
+<meta name="xiha-version" content="20261224.2">
 <script>
 (function(){try{
- var LOCAL="20261224.1", URL="https://congcongfan888-ux.github.io/xiha-learn/index.html";
+ var LOCAL="20261224.2", URL="https://congcongfan888-ux.github.io/xiha-learn/index.html";
  if(sessionStorage.getItem('xiha_ota_checked'))return;
  sessionStorage.setItem('xiha_ota_checked','1');
  fetch(URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){
@@ -507,29 +507,95 @@ var toastTimer=null;
 function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},2600);}
 
-/* 朗读 */
+/* 朗读：安卓 WebView 兼容版
+   已知坑：1) cancel() 后立刻 speak() 在部分安卓 WebView/Chrome 上会把新朗读一起杀掉；
+   2) voices 异步加载，首次 getVoices() 常为空；3) utterance 被垃圾回收会中途无声；
+   4) speechSynthesis 可能处于 paused 状态。以下逐一规避。 */
+var _utt=null,_voices=[],_ttsWarned=false,_audioCtx=null;
+function _loadVoices(){try{_voices=speechSynthesis.getVoices()||[];}catch(e){_voices=[];}return _voices;}
+function _pickVoice(lang){
+  var want=(lang||"zh-CN").toLowerCase(),base=want.slice(0,2),best=null,bestScore=-1;
+  _loadVoices();
+  for(var i=0;i<_voices.length;i++){var v=_voices[i],vl=(v.lang||"").toLowerCase().replace("_","-"),sc=-1;
+    if(vl===want)sc=4;else if(vl.indexOf(base)===0)sc=3;
+    if(sc>=0&&v.localService)sc+=1;
+    if(sc>bestScore){bestScore=sc;best=v;}}
+  return bestScore>=0?best:null;
+}
+function _ttsUnavailable(){
+  if(_ttsWarned)return;_ttsWarned=true;
+  toast("🔇 这台设备没有可用的语音朗读，请检查系统文字转语音设置");
+}
 function speak(text,lang,rate){
-  if(!S.sound||!("speechSynthesis" in window))return;
+  if(!S.sound||!text)return;
+  if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){_ttsUnavailable();return;}
   try{
-    speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(text);
-    u.lang=lang||"zh-CN";u.rate=rate||0.85;u.pitch=1.12;
-    var vs=speechSynthesis.getVoices();
-    var want=(lang||"zh-CN").slice(0,2);
-    for(var i=0;i<vs.length;i++){ if(vs[i].lang&&vs[i].lang.toLowerCase().indexOf(want)===0){u.voice=vs[i];break;} }
-    speechSynthesis.speak(u);
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    var go=function(){
+      try{
+        var u=new SpeechSynthesisUtterance(text);
+        u.lang=lang||"zh-CN";u.rate=rate||0.85;u.pitch=1.12;u.volume=1;
+        var v=_pickVoice(u.lang);if(v)u.voice=v;
+        _utt=u; /* 保活引用，防 GC 中途回收 */
+        u.onerror=function(ev){if(ev&&ev.error&&ev.error!=="interrupted"&&ev.error!=="canceled")_ttsUnavailable();};
+        speechSynthesis.speak(u);
+        /* 安卓上偶发卡在 paused，轻推一下 */
+        setTimeout(function(){try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}},250);
+      }catch(e){_ttsUnavailable();}
+    };
+    if(speechSynthesis.speaking||speechSynthesis.pending){
+      speechSynthesis.cancel();
+      setTimeout(go,120); /* 等 cancel 生效再 speak，避免新朗读被误杀 */
+    }else go();
+  }catch(e){_ttsUnavailable();}
+}
+if("speechSynthesis" in window){
+  _loadVoices();
+  try{speechSynthesis.addEventListener("voiceschanged",_loadVoices);}catch(e){speechSynthesis.onvoiceschanged=_loadVoices;}
+}
+/* 首次触摸时解锁音频/TTS（移动端要求用户手势） */
+function _unlockAudio(){
+  try{
+    if("speechSynthesis" in window){speechSynthesis.resume();_loadVoices();}
+    if(!_audioCtx&&window.AudioContext)_audioCtx=new AudioContext();
+    if(_audioCtx&&_audioCtx.state==="suspended")_audioCtx.resume();
   }catch(e){}
 }
-if("speechSynthesis" in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices();}; }
-function speakSeq(parts,lang){ /* 逐段朗读，如 c-a-t */
-  if(!S.sound||!("speechSynthesis" in window))return;
+document.addEventListener("pointerdown",_unlockAudio,{passive:true});
+document.addEventListener("touchstart",_unlockAudio,{passive:true});
+/* 提示音：不依赖 TTS，答对/答错都有声音反馈 */
+function beep(ok){
+  if(!S.sound)return;
   try{
-    speechSynthesis.cancel();
-    parts.forEach(function(p){
-      var u=new SpeechSynthesisUtterance(p);u.lang=lang||"en-US";u.rate=0.72;u.pitch=1.12;
-      speechSynthesis.speak(u);
+    _unlockAudio();if(!_audioCtx)return;
+    var t=_audioCtx.currentTime,notes=ok?[880,1318]:[330,262];
+    notes.forEach(function(f,i){
+      var o=_audioCtx.createOscillator(),g=_audioCtx.createGain();
+      o.type="sine";o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t+i*0.13);
+      g.gain.exponentialRampToValueAtTime(0.18,t+i*0.13+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.13+0.22);
+      o.connect(g);g.connect(_audioCtx.destination);
+      o.start(t+i*0.13);o.stop(t+i*0.13+0.25);
     });
   }catch(e){}
+}
+function speakSeq(parts,lang){ /* 逐段朗读，如 c-a-t */
+  if(!S.sound||!parts||!parts.length)return;
+  if(!("speechSynthesis" in window)){_ttsUnavailable();return;}
+  try{
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    var go=function(){
+      parts.forEach(function(p){
+        var u=new SpeechSynthesisUtterance(p);u.lang=lang||"en-US";u.rate=0.72;u.pitch=1.12;u.volume=1;
+        var v=_pickVoice(u.lang);if(v)u.voice=v;
+        _utt=u;speechSynthesis.speak(u);
+      });
+      setTimeout(function(){try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}},250);
+    };
+    if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,120);}
+    else go();
+  }catch(e){_ttsUnavailable();}
 }
 
 /* 撒花 */
@@ -905,6 +971,7 @@ function renderLesson(){
     app.innerHTML=topBar()+lessonTop("🎯 练一练 "+(L.qi+1)+"/"+L.questions.length,
         (L.learn.length+L.qi)/(L.learn.length+L.questions.length||1))
       +'<div class="quiz-card"><div class="quiz-q">'+esc(q.q)+'</div>'
+      +'<div style="text-align:center;margin:6px 0 2px"><button class="big-btn btn-blue" data-act="qspeak" style="min-height:48px;padding:8px 26px">🔊 读题</button></div>'
       +'<div class="quiz-visual">'+(q.visual||"")+'</div>'
       +'<div class="options'+(q.options.length===3?"":"")+'">'
       +q.options.map(function(o,i){
@@ -919,21 +986,22 @@ function answer(i,btn){
   var q=L.questions[L.qi],opt=q.options[i],fb=document.getElementById("fb");
   var subjKey=L.challenge?q.subj:L.subj;
   if(opt.ok){
-    L.answered=true;btn.classList.add("right");
-    document.querySelectorAll(".opt").forEach(function(b){if(b!==btn)b.classList.add("dim");});
+    L.answered=true;btn.classList.add("right");beep(true);
+    document.querySelectorAll(".opt").forEach(function(b){b.disabled=true;if(b!==btn)b.classList.add("dim");});
     if(L.firstTry){L.correct++;S.stats[subjKey].correct++;S.today.correct++;
       S.stats[subjKey].total++;S.today.total++;}
     save();
     var praise=pick(PRAISES);
     fb.className="feedback good";
-    fb.innerHTML='<span class="star-pop">⭐</span> '+esc(praise);
+    fb.innerHTML='<span class="star-pop">⭐</span> '+esc(praise)+' <small style="color:#6f6b9e">马上到下一题…</small>';
     speak(praise);
-    setTimeout(function(){
+    clearTimeout(L._nextTimer);
+    L._nextTimer=setTimeout(function(){
       L.qi++;L.answered=false;L.firstTry=true;
       if(L.qi>=L.questions.length)finishLesson();else renderLesson();
-    },1500);
+    },1000);
   }else{
-    btn.classList.add("wrong");btn.disabled=true;
+    btn.classList.add("wrong");btn.disabled=true;beep(false);
     if(L.firstTry){S.stats[subjKey].total++;S.today.total++;save();}
     L.firstTry=false;
     var t=pick(TRY_AGAIN);
@@ -1038,12 +1106,12 @@ function renderReport(){
 var chatMsgs=[{role:"bot",text:"嗨！我是 AI 小老师 🤖 你可以问我：为什么月亮会变圆？cat 怎么读？或者让我给你讲一个小故事。"}];
 var chatBusy=false;
 function renderAI(){
-  var configured=!!(S.settings.arkKey&&S.settings.model);
+  var configured=true; /* 走后端代理，免填密钥 */
   var html=topBar()
     +'<div class="map-head"><button class="back-btn" data-act="nav" data-v="home" aria-label="返回首页">‹</button>'
     +'<div><h2>🤖 AI 小老师</h2><p>问问题、学英语、听故事，我都陪你</p></div></div>';
   if(!configured){
-    html+='<div class="notice">🌱 AI 小老师还没准备好哦。<br>请爸爸妈妈到「家长设置」里填好火山 Ark 的 API Key，就能和我聊天啦。识字、数学、英语闯关不用联网，现在就能玩！'
+    html+='<div class="notice">🌱 AI 小老师还没准备好哦。<br>识字、数学、英语闯关不用联网，现在就能玩！'
       +'<button class="big-btn btn-purple" data-act="nav" data-v="parent">👨‍👩‍👧 去家长设置</button></div>';
   }
   html+='<div class="chat-box" id="chatBox" style="margin-top:16px">'
@@ -1068,8 +1136,8 @@ function sendChat(preset){
   var text=(preset||(input?input.value:"")).trim();
   if(!text||chatBusy)return;
   chatMsgs.push({role:"me",text:text});
-  if(!(S.settings.arkKey&&S.settings.model)){
-    chatMsgs.push({role:"bot",text:"我还没准备好呢 🌱 请爸爸妈妈先到「家长设置」填好 Ark API Key，我就能回答你啦。先去闯关赢星星吧！"});
+  if(!S.settings.token){
+    chatMsgs.push({role:"bot",text:"先让爸爸妈妈在家长设置里登录邮箱账号，我就能陪你聊天啦 🌱 闯关不用登录，现在就能玩！"});
     renderAI();return;
   }
   chatBusy=true;
@@ -1077,19 +1145,20 @@ function sendChat(preset){
   renderAI();
   var history=chatMsgs.slice(0,-1).slice(-8).map(function(m){
     return {role:m.role==="me"?"user":"assistant",content:m.text};});
-  fetch("https://ark.cn-beijing.volces.com/api/v3/chat/completions",{
+  fetch(S.settings.supabaseUrl+"/functions/v1/xiha-ai",{
     method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.settings.arkKey},
-    body:JSON.stringify({model:S.settings.model,max_tokens:400,temperature:0.7,
-      messages:[{role:"system",content:"你是一位温柔耐心的幼小衔接小老师，陪5到7岁小朋友学习。用简单易懂的中文回答，句子短，多鼓励，适当带一点点英文单词和拼音。回答控制在120字以内，不提自己是AI模型。"}].concat(history)})
+    headers:{"Content-Type":"application/json","apikey":S.settings.anonKey,
+      "Authorization":"Bearer "+S.settings.token},
+    body:JSON.stringify({messages:history})
   }).then(function(r){
     return r.json().then(function(j){return {ok:r.ok,j:j};});
   }).then(function(res){
     chatBusy=false;chatMsgs.pop();
-    var txt=res.j&&res.j.choices&&res.j.choices[0]&&res.j.choices[0].message
-      ?res.j.choices[0].message.content:"";
+    var txt=res.j&&res.j.text?res.j.text:"";
     if(res.ok&&txt){chatMsgs.push({role:"bot",text:txt.trim()});speak(txt.trim());}
-    else chatMsgs.push({role:"bot",text:"哎呀，我这边有点小状况 😢 请爸爸妈妈检查一下家长设置里的模型和 API Key，或者稍后再试。"});
+    else if(res.j&&res.j.error==="login_required")
+      chatMsgs.push({role:"bot",text:"登录好像过期啦，请爸爸妈妈重新登录一次，我就能陪你聊天啦 🌱"});
+    else chatMsgs.push({role:"bot",text:"AI 小老师正在准备中 🌱 稍后再来找我聊天吧，先去闯关赢星星！"});
     renderAI();
   }).catch(function(){
     chatBusy=false;chatMsgs.pop();
@@ -1132,7 +1201,7 @@ function renderParent(){
     +(st.token?'<button class="chip-btn" data-act="logout">退出登录</button>':"")
     +'<h3 style="margin:24px 0 14px;font-size:19px;font-weight:900">🤖 AI 小老师（火山 Ark）</h3>'
     +field("model","模型名称",st.model,"text","已预填豆包模型，一般不用改")
-    +field("arkKey","Ark API Key",st.arkKey,"password","由家长填写，只存本机。填好后 AI 小老师就能聊天")
+    +field("arkKey","Ark API Key（已不需要填）",st.arkKey,"password","AI 走后端代理，密钥在服务器里，这里不用填")
     +'<button class="big-btn btn-purple" data-act="savesettings">💾 保存设置</button>'
     +'<div class="form-msg" id="saveMsg"></div>'
     +'<div class="toggle-row"><span>🔊 朗读语音</span><span class="spacer"></span>'
@@ -1208,7 +1277,9 @@ document.addEventListener("click",function(e){
       speak("每日任务完成，奖励五颗星星！");renderHome();
     }
   }
-  else if(act==="sound"){S.sound=!S.sound;save();if(!S.sound&&"speechSynthesis" in window)speechSynthesis.cancel();render();}
+  else if(act==="sound"){S.sound=!S.sound;save();
+    if(!S.sound&&"speechSynthesis" in window)speechSynthesis.cancel();
+    render();if(S.sound){_unlockAudio();beep(true);speak("声音打开啦");}}
   else if(act==="listen"){var c=L.learn[L.li];
     if(c.seq)speakSeq(c.seq,c.lang);else speak(c.speak,c.lang);}
   else if(act==="follow"){var c2=L.learn[L.li];
@@ -1233,7 +1304,7 @@ document.addEventListener("click",function(e){
   else if(act==="gate"){checkGate();}
   else if(act==="savesettings"){readSettingsForm();
     var m=document.getElementById("saveMsg");m.className="form-msg ok";
-    m.textContent="✅ 已保存到本机。"+(S.settings.arkKey?"AI 小老师可以聊天啦！":"填好 Ark API Key 后 AI 小老师就能聊天。");
+    m.textContent="✅ 已保存到本机。登录邮箱后 AI 小老师就能聊天啦！";
     toast("设置已保存");}
   else if(act==="login"){authRequest(false);}
   else if(act==="register"){authRequest(true);}
