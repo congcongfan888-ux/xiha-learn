@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta name="xiha-version" content="20261224.11">
+<meta name="xiha-version" content="20261224.12">
 <script>
 (function(){
- var LOCAL="20261224.11";
+ var LOCAL="20261224.12";
  var URLS=["https://congcongfan888-ux.github.io/xiha-learn/index.html","https://cdn.jsdelivr.net/gh/congcongfan888-ux/xiha-learn@main/index.html","https://rawcdn.githack.com/congcongfan888-ux/xiha-learn/main/index.html"];
  window.__XIHA_VERSION__=LOCAL;
   window.__xihaOtaDone=false;
@@ -732,6 +732,7 @@ try{ S=JSON.parse(localStorage.getItem(LS_KEY))||defaultState(); }catch(e){ S=de
 (function(){ var d=defaultState();
   for(var k in d){ if(S[k]===undefined) S[k]=d[k]; }
   for(var k2 in d.settings){ if(S.settings[k2]===undefined) S.settings[k2]=d.settings[k2]; }
+  if(!S.settings.arkKey&&d.settings.arkKey){S.settings.arkKey=d.settings.arkKey;try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
   if(S.settings.token&&S.settings.tokenExp&&Date.now()>S.settings.tokenExp){S.settings.token="";S.settings.tokenExp=0;}
   (function(){var t=todayStr();
     if(S.streak.last!==t){var y=new Date(Date.now()-864e5);
@@ -1708,8 +1709,9 @@ function sendChat(preset){
   var text=(preset||(input?input.value:"")).trim();
   if(!text||chatBusy)return;
   chatMsgs.push({role:"me",text:text});
-  if(!S.settings.token){
-    chatMsgs.push({role:"bot",text:"先让爸爸妈妈在家长设置里登录邮箱账号，我就能陪你聊天啦 🌱 闯关不用登录，现在就能玩！"});
+  var hasKey=!!(S.settings.arkKey&&S.settings.arkKey.trim());
+  if(!hasKey&&!S.settings.token){
+    chatMsgs.push({role:"bot",text:"AI 小老师还没接通哦 🌱 请爸爸妈妈装最新版 App，或在家长设置里填好 Ark API Key，我就能陪你聊天啦。闯关不用登录，现在就能玩！"});
     renderAI();return;
   }
   chatBusy=true;
@@ -1717,20 +1719,33 @@ function sendChat(preset){
   renderAI();
   var history=chatMsgs.slice(0,-1).slice(-8).map(function(m){
     return {role:m.role==="me"?"user":"assistant",content:m.text};});
-  fetch(S.settings.supabaseUrl+"/functions/v1/xiha-ai",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","apikey":S.settings.anonKey,
-      "Authorization":"Bearer "+S.settings.token},
-    body:JSON.stringify({messages:history})
-  }).then(function(r){
-    return r.json().then(function(j){return {ok:r.ok,j:j};});
-  }).then(function(res){
+  var sys={role:"system",content:"你是一位温柔耐心的幼小衔接小老师，陪5到7岁小朋友学习。用简单易懂的中文回答，句子短，多鼓励，适当带一点点英文单词和拼音。回答控制在120字以内，不提自己是AI模型。"};
+  var req;
+  if(hasKey){
+    /* 包内版/本机已填密钥：直连火山 Ark，密钥只在本机，不进公开网页 */
+    req=fetch("https://ark.cn-beijing.volces.com/api/v3/chat/completions",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.settings.arkKey.trim()},
+      body:JSON.stringify({model:S.settings.model||"doubao-seed-2-1-lite-260915",max_tokens:400,temperature:0.7,messages:[sys].concat(history)})
+    }).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j,
+      text:(j&&j.choices&&j.choices[0]&&j.choices[0].message)?j.choices[0].message.content:""};});});
+  }else{
+    req=fetch(S.settings.supabaseUrl+"/functions/v1/xiha-ai",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":S.settings.anonKey,
+        "Authorization":"Bearer "+S.settings.token},
+      body:JSON.stringify({messages:history})
+    }).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j,text:(j&&j.text)?j.text:""};});});
+  }
+  req.then(function(res){
     chatBusy=false;chatMsgs.pop();
-    var txt=res.j&&res.j.text?res.j.text:"";
-    if(res.ok&&txt){chatMsgs.push({role:"bot",text:txt.trim()});speak(txt.trim());}
+    var txt=res.text?String(res.text).trim():"";
+    if(res.ok&&txt){chatMsgs.push({role:"bot",text:txt});speak(txt);}
     else if(res.j&&res.j.error==="login_required")
       chatMsgs.push({role:"bot",text:"登录好像过期啦，请爸爸妈妈重新登录一次，我就能陪你聊天啦 🌱"});
-    else chatMsgs.push({role:"bot",text:"AI 小老师正在准备中 🌱 稍后再来找我聊天吧，先去闯关赢星星！"});
+    else if(res.j&&(res.j.code==="NOT_FOUND"||res.j.error==="proxy_not_configured"))
+      chatMsgs.push({role:"bot",text:"AI 小老师的服务器还没上线 🌱 请爸爸妈妈装最新版 App，或在家长设置里填好 Ark API Key。先去闯关赢星星吧！"});
+    else chatMsgs.push({role:"bot",text:"我刚才没想出来 😅 再问我一次试试，或者先去闯关玩一会儿。"});
     renderAI();
   }).catch(function(){
     chatBusy=false;chatMsgs.pop();
@@ -1773,7 +1788,7 @@ function renderParent(){
     +(st.token?'<button class="chip-btn" data-act="logout">退出登录</button>':"")
     +'<h3 style="margin:24px 0 14px;font-size:19px;font-weight:900">🤖 AI 小老师（火山 Ark）</h3>'
     +field("model","模型名称",st.model,"text","已预填豆包模型，一般不用改")
-    +field("arkKey","Ark API Key（已不需要填）",st.arkKey,"password","AI 走后端代理，密钥在服务器里，这里不用填")
+    +field("arkKey","Ark API Key",st.arkKey,"password","最新版 App 已预填；OTA 版请家长在此填写，只存本机")
     +'<button class="big-btn btn-purple" data-act="savesettings">💾 保存设置</button>'
     +'<div class="form-msg" id="saveMsg"></div>'
     +'<div class="toggle-row"><span>🔊 朗读语音</span><span class="spacer"></span>'
