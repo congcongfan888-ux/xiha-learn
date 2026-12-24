@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta name="xiha-version" content="20261224.13">
+<meta name="xiha-version" content="20261224.14">
 <script>
 (function(){
- var LOCAL="20261224.13";
+ var LOCAL="20261224.14";
  var URLS=["https://congcongfan888-ux.github.io/xiha-learn/index.html","https://cdn.jsdelivr.net/gh/congcongfan888-ux/xiha-learn@main/index.html","https://rawcdn.githack.com/congcongfan888-ux/xiha-learn/main/index.html"];
  window.__XIHA_VERSION__=LOCAL;
   window.__xihaOtaDone=false;
@@ -1900,7 +1900,7 @@ function endCall(){
 }
 
 /* ---------------- App 内升级提示 ---------------- */
-var BUNDLED_APK_CODE=20;
+var BUNDLED_APK_CODE=parseInt(localStorage.getItem('xiha_apk_code')||'19',10);
 function checkApkUpgrade(){
   try{if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))return;}catch(e){return;}
   var snooze=+localStorage.getItem("xiha_apk_snooze")||0;
