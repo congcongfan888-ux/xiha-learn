@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta name="xiha-version" content="20261224.14">
+<meta name="xiha-version" content="20261224.15">
 <script>
 (function(){
- var LOCAL="20261224.14";
+ var LOCAL="20261224.15";
  var URLS=["https://congcongfan888-ux.github.io/xiha-learn/index.html","https://cdn.jsdelivr.net/gh/congcongfan888-ux/xiha-learn@main/index.html","https://rawcdn.githack.com/congcongfan888-ux/xiha-learn/main/index.html"];
  window.__XIHA_VERSION__=LOCAL;
   window.__xihaOtaDone=false;
@@ -1817,7 +1817,7 @@ function startRec(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     voiceStatus("这台设备不能录音，请打字问我吧");return;}
   _stopAudio();_unlockAudio();
-  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(stream){
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).catch(function(){return navigator.mediaDevices.getUserMedia({audio:true});}).then(function(stream){
     var ctx=_audioCtx||new (window.AudioContext||window.webkitAudioContext)();_audioCtx=ctx;
     if(ctx.state==="suspended")ctx.resume();
     var src=ctx.createMediaStreamSource(stream);
@@ -1835,7 +1835,7 @@ function startRec(){
     recState={stream:stream,src:src,proc:proc,chunks:chunks,rate:rate};
     micUI(true);voiceStatus(callMode?"我在听，你说话吧… 说完停一下就行":"正在听… 说完点 ⏹");
   }).catch(function(){
-    voiceStatus("没有麦克风权限 🎤 请在系统设置里允许「嘻哈游学乐园」使用麦克风");
+    voiceStatus("麦克风没打开 🎤 请装最新版 App 后再试，或在系统设置里允许麦克风");
     toast("请允许麦克风权限");
   });
 }
