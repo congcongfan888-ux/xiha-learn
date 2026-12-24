@@ -1,15 +1,25 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta name="xiha-version" content="20261224.10">
+<meta name="xiha-version" content="20261224.11">
 <script>
 (function(){
- var LOCAL="20261224.10";
+ var LOCAL="20261224.11";
  var URLS=["https://congcongfan888-ux.github.io/xiha-learn/index.html","https://cdn.jsdelivr.net/gh/congcongfan888-ux/xiha-learn@main/index.html","https://rawcdn.githack.com/congcongfan888-ux/xiha-learn/main/index.html"];
  window.__XIHA_VERSION__=LOCAL;
+  window.__xihaOtaDone=false;
+  function cmp0(a,b){var x=a.split('.'),y=b.split('.');for(var i=0;i<Math.max(x.length,y.length);i++){var d=(parseInt(x[i]||0,10)-parseInt(y[i]||0,10));if(d)return d;}return 0;}
+  try{
+    var _cv=localStorage.getItem('xiha_ota_cache_v'),_ct=localStorage.getItem('xiha_ota_cache_html');
+    if(_cv&&_ct&&cmp0(_cv,LOCAL)>0&&!sessionStorage.getItem('xiha_cache_applied')){
+      sessionStorage.setItem('xiha_cache_applied','1');
+      document.open();document.write(_ct);document.close();
+    }
+  }catch(e){}
  function cmp(a,b){var x=a.split('.'),y=b.split('.');for(var i=0;i<Math.max(x.length,y.length);i++){var d=(parseInt(x[i]||0,10)-parseInt(y[i]||0,10));if(d)return d;}return 0;}
  function toast(msg){try{var d=document.getElementById('xiha-ota-toast');if(!d){d=document.createElement('div');d.id='xiha-ota-toast';d.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99999;background:#33305e;color:#fff;padding:12px 18px;border-radius:999px;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25)';document.body.appendChild(d);}d.textContent=msg;d.style.display='block';setTimeout(function(){d.style.display='none';},4000);}catch(e){}}
- function apply(t){sessionStorage.setItem('xiha_ota_applied',LOCAL);document.open();document.write(t);document.close();}
+ function apply(t,v){try{localStorage.setItem('xiha_ota_cache_v',v||'');localStorage.setItem('xiha_ota_cache_html',t);}catch(e){}
+    sessionStorage.setItem('xiha_ota_applied','1');document.open();document.write(t);document.close();}
  var checking=false;
  function check(force){
    if(checking)return;
@@ -18,8 +28,8 @@
    checking=true;sessionStorage.setItem('xiha_ota_last',String(Date.now()));
    var idx=0,best=null;
    function done(){
-     checking=false;
-     if(best&&cmp(best.v,LOCAL)>0){toast('发现新版 '+best.v+'，正在更新…');var t=best.t;setTimeout(function(){apply(t);},600);}
+     checking=false;window.__xihaOtaDone=true;if(window.__xihaSplashCheck)window.__xihaSplashCheck();
+     if(best&&cmp(best.v,LOCAL)>0){var t=best.t,v=best.v;setTimeout(function(){apply(t,v);},350);}
      else if(force){toast(best?'已是最新版 '+LOCAL:'网络不太好，稍后再试');}
    }
    function go(){
@@ -508,9 +518,62 @@ body::before,body::after{display:none}
   .duo{grid-template-columns:1fr 1fr}
   .stat-grid{grid-template-columns:repeat(4,1fr)}
 }
+
+/* ===== 启动动效/加载屏（遮住OTA切换，不闪老版） ===== */
+#xihaSplash{position:fixed;inset:0;z-index:99999;background:linear-gradient(180deg,#FFD93C,#FFC93C 55%,#FFB03A);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s}
+#xihaSplash.hide{opacity:0;pointer-events:none}
+.splash-mascots{font-size:84px;line-height:1;display:flex;gap:6px}
+.splash-mascots span{display:inline-block;animation:splashBounce .7s ease-in-out infinite alternate}
+.splash-mascots span:nth-child(2){animation-delay:.18s}
+@keyframes splashBounce{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-18px) rotate(5deg)}}
+.splash-title{font-size:42px;font-weight:900;color:#1F2430;margin-top:14px;letter-spacing:2px}
+.splash-title span{display:inline-block;opacity:0;animation:splashLetter .45s forwards}
+@keyframes splashLetter{from{opacity:0;transform:translateY(22px) scale(.6)}to{opacity:1;transform:none}}
+.splash-sub{font-weight:900;color:#7a5410;margin-top:6px;font-size:16px}
+.splash-notes span{position:absolute;font-size:30px;animation:splashFloat 2.4s ease-in-out infinite;opacity:.85}
+@keyframes splashFloat{0%{transform:translateY(16px) rotate(-8deg);opacity:.4}50%{opacity:1}100%{transform:translateY(-26px) rotate(10deg);opacity:.4}}
+.splash-stars span{position:absolute;font-size:22px;animation:splashTwinkle 1s ease-in-out infinite alternate}
+@keyframes splashTwinkle{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.25) rotate(20deg)}}
+.splash-loading{margin-top:22px;font-weight:900;color:#7a5410}
+.splash-loading i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#1F2430;margin:0 3px;animation:splashDot .8s infinite alternate}
+.splash-loading i:nth-child(2){animation-delay:.2s}.splash-loading i:nth-child(3){animation-delay:.4s}
+@keyframes splashDot{from{transform:translateY(0);opacity:.4}to{transform:translateY(-7px);opacity:1}}
+.splash-skip{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top,0px));background:rgba(255,255,255,.75);
+ border:2.5px solid #1F2430;border-radius:999px;padding:5px 14px;font-weight:900;font-size:13px}
 </style>
 </head>
 <body>
+<div id="xihaSplash" role="status" aria-label="嘻哈游学乐园加载中">
+  <div class="splash-stars"><span style="left:12%;top:14%">⭐</span><span style="right:14%;top:18%;animation-delay:.3s">✨</span><span style="left:20%;bottom:20%;animation-delay:.5s">🌟</span><span style="right:18%;bottom:26%;animation-delay:.15s">⭐</span></div>
+  <div class="splash-notes"><span style="left:16%;top:30%">🎵</span><span style="right:16%;top:34%;animation-delay:.6s">🎶</span><span style="left:26%;top:62%;animation-delay:1s">🎵</span></div>
+  <div class="splash-mascots"><span>🧢😎</span><span>🎀😎</span></div>
+  <div class="splash-title"><span style="animation-delay:.05s">嘻</span><span style="animation-delay:.18s">哈</span><span style="animation-delay:.31s">游</span><span style="animation-delay:.44s">学</span><span style="animation-delay:.57s">乐</span><span style="animation-delay:.70s">园</span></div>
+  <div class="splash-sub">幼小衔接 · 一起玩着学 🎡</div>
+  <div class="splash-loading">正在准备乐园<i></i><i></i><i></i></div>
+  <button class="splash-skip" id="xihaSplashSkip">跳过 ›</button>
+</div>
+<script>
+(function(){
+  var start=Date.now(),hidden=false;
+  var minMs=sessionStorage.getItem('xiha_ota_applied')?600:1600;
+  function hide(){
+    if(hidden)return;hidden=true;
+    var d=document.getElementById('xihaSplash');
+    if(d){d.classList.add('hide');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},500);}
+  }
+  window.__xihaSplashCheck=function(){
+    var el=Date.now()-start;
+    if(window.__xihaOtaDone&&el>=minMs)hide();
+  };
+  var iv=setInterval(function(){
+    var el=Date.now()-start;
+    if((window.__xihaOtaDone&&el>=minMs)||el>=4200){clearInterval(iv);hide();}
+  },120);
+  document.getElementById('xihaSplashSkip').addEventListener('click',function(e){e.stopPropagation();clearInterval(iv);hide();});
+  document.getElementById('xihaSplash').addEventListener('click',function(){clearInterval(iv);hide();});
+})();
+</script>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
 
