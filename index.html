@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta name="xiha-version" content="20261224.2">
+<meta name="xiha-version" content="20261224.3">
 <script>
 (function(){try{
- var LOCAL="20261224.2", URL="https://congcongfan888-ux.github.io/xiha-learn/index.html";
+ var LOCAL="20261224.3", URL="https://congcongfan888-ux.github.io/xiha-learn/index.html";
  if(sessionStorage.getItem('xiha_ota_checked'))return;
  sessionStorage.setItem('xiha_ota_checked','1');
  fetch(URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){
@@ -483,13 +483,14 @@ function defaultState(){
     daily:{date:todayStr(),cn:false,math:false,en:false,claimed:false},
     today:{date:todayStr(),rounds:0,correct:0,total:0,stars:0},
     settings:{supabaseUrl:"https://nxdjfumevhfnntunyvuj.supabase.co",anonKey:"sb_publishable_YqPENvjxQ3Kc7KmFG9gyJA_XHvSCaUQ",arkKey:"",
-              model:"doubao-seed-2-1-lite-260915",email:"",token:""}};
+              model:"doubao-seed-2-1-lite-260915",email:"",token:"",tokenExp:0}};
 }
 var S;
 try{ S=JSON.parse(localStorage.getItem(LS_KEY))||defaultState(); }catch(e){ S=defaultState(); }
 (function(){ var d=defaultState();
   for(var k in d){ if(S[k]===undefined) S[k]=d[k]; }
   for(var k2 in d.settings){ if(S.settings[k2]===undefined) S.settings[k2]=d.settings[k2]; }
+  if(S.settings.token&&S.settings.tokenExp&&Date.now()>S.settings.tokenExp){S.settings.token="";S.settings.tokenExp=0;}
   if(S.daily.date!==todayStr()) S.daily=d.daily;
   if(S.today.date!==todayStr()) S.today=d.today;
 })();
@@ -997,19 +998,22 @@ function answer(i,btn){
     speak(praise);
     clearTimeout(L._nextTimer);
     L._nextTimer=setTimeout(function(){
-      L.qi++;L.answered=false;L.firstTry=true;
+      L.qi++;L.answered=false;L.firstTry=true;L._wrong=0;
       if(L.qi>=L.questions.length)finishLesson();else renderLesson();
     },1000);
   }else{
     btn.classList.add("wrong");btn.disabled=true;beep(false);
     if(L.firstTry){S.stats[subjKey].total++;S.today.total++;save();}
-    L.firstTry=false;
+    L.firstTry=false;L._wrong=(L._wrong||0)+1;
     var t=pick(TRY_AGAIN);
+    if(L._wrong>=2){var right=q.options.filter(function(o){return o.ok;})[0];
+      if(right)t="小提示：答案是「"+right.label+"」，点它试试！";}
     fb.className="feedback try";fb.textContent="💪 "+t;
     speak(t);
   }
 }
 function finishLesson(){
+  if(L._finished)return;L._finished=true;
   var total=L.questions.length;
   var ratio=total?L.correct/total:0;
   var stars=ratio>=0.9?3:ratio>=0.6?2:1;
@@ -1247,7 +1251,8 @@ function authRequest(isRegister){
   }).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
   .then(function(res){
     if(res.ok&&(res.j.access_token||res.j.user)){
-      if(res.j.access_token)S.settings.token=res.j.access_token;
+      if(res.j.access_token){S.settings.token=res.j.access_token;
+        S.settings.tokenExp=Date.now()+((res.j.expires_in||3600)-60)*1000;}
       save();
       msg.className="form-msg ok";
       msg.textContent=isRegister
@@ -1296,7 +1301,9 @@ document.addEventListener("click",function(e){
   else if(act==="qspeak"){var q=L.questions[L.qi];
     if(q.seq)speakSeq(q.seq,q.lang);else speak(q.speak,q.lang);}
   else if(act==="answer"){answer(parseInt(el.getAttribute("data-i"),10),el);}
-  else if(act==="quit"){view=L&&L.challenge?{name:"home"}:{name:"map",subj:L?L.subj:"cn"};render();}
+  else if(act==="quit"){if(L&&L._nextTimer)clearTimeout(L._nextTimer);
+    if("speechSynthesis" in window)speechSynthesis.cancel();
+    view=L&&L.challenge?{name:"home"}:{name:"map",subj:L?L.subj:"cn"};render();}
   else if(act==="nextlevel"){startLevel(view.subj,view.idx+1);}
   else if(act==="quick"){sendChat(el.getAttribute("data-q"));}
   else if(act==="sendchat"){sendChat();}
@@ -1308,7 +1315,7 @@ document.addEventListener("click",function(e){
     toast("设置已保存");}
   else if(act==="login"){authRequest(false);}
   else if(act==="register"){authRequest(true);}
-  else if(act==="logout"){S.settings.token="";save();renderParent();toast("已退出登录");}
+  else if(act==="logout"){S.settings.token="";S.settings.tokenExp=0;save();renderParent();toast("已退出登录");}
   else if(act==="reset"){
     if(!resetArmed){resetArmed=true;renderParent();toast("再点一次就会清空全部进度");}
     else{var keep=S.settings;S=defaultState();S.settings=keep;save();resetArmed=false;
